@@ -4,4 +4,4 @@ NOUS için hazırlanmış, Türkçe ve Almanca dil desteği sunan statik tanıt�
 
 ## Yapı
 - `index.html`: Tek dosyada gömülü stil ve dil değiştirici içeren statik arayüz.
-- `netlify.toml`: Sıfır derleme (`publish = "."`) ve güvenlik/önbellek başlıkları.
+- `netlify.toml`: Sıfır derleme (`publish = "."`), güvenlik başlıkları (`Permissions-Policy` dahil) ve HTML önbellek kuralları.
