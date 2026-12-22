@@ -307,7 +307,7 @@
         display: none;
         align-items: center;
         justify-content: center;
-        min-height: 40px;
+        min-height: 44px;
         padding: 0 12px;
         border: 1px solid var(--border);
         border-radius: 10px;
@@ -727,6 +727,14 @@
       const nodes = document.querySelectorAll("[data-i18n]");
       const menuToggle = document.querySelector(".menu-toggle");
       const nav = document.querySelector("#primary-nav");
+      const navContainer = document.querySelector(".nav");
+
+      function setMenuOpen(isOpen) {
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+        navContainer.classList.toggle("nav-open", isOpen);
+        const lang = document.documentElement.lang;
+        menuToggle.textContent = translations[lang][isOpen ? "menuClose" : "menuOpen"];
+      }
 
       function setLang(lang) {
         const dict = translations[lang] || translations.tr;
@@ -738,6 +746,7 @@
         buttons.forEach((btn) => {
           btn.classList.toggle("active", btn.dataset.lang === lang);
         });
+        setMenuOpen(menuToggle.getAttribute("aria-expanded") === "true");
       }
 
       buttons.forEach((btn) => {
@@ -745,15 +754,19 @@
       });
 
       menuToggle.addEventListener("click", () => {
-        const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
-        menuToggle.setAttribute("aria-expanded", String(!isOpen));
-        document.querySelector(".nav").classList.toggle("nav-open", !isOpen);
+        setMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true");
       });
 
       nav.addEventListener("click", (event) => {
         if (event.target.closest("a")) {
-          menuToggle.setAttribute("aria-expanded", "false");
-          document.querySelector(".nav").classList.remove("nav-open");
+          setMenuOpen(false);
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
+          setMenuOpen(false);
+          menuToggle.focus();
         }
       });
     </script>
