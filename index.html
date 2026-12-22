@@ -274,6 +274,21 @@
         color: #cfe0ff;
       }
 
+      .faq-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .faq-list summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      .faq-list p {
+        margin: 14px 0 0;
+        color: var(--muted);
+      }
+
       footer {
         border-top: 1px solid var(--border);
         padding: 36px 0;
@@ -288,6 +303,20 @@
         gap: 12px;
       }
 
+      .menu-toggle {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        padding: 0 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--bg-elev);
+        color: var(--text);
+        font: inherit;
+        cursor: pointer;
+      }
+
       @media (max-width: 900px) {
         .grid-3,
         .grid-4,
@@ -295,8 +324,34 @@
           grid-template-columns: 1fr;
         }
 
+        .nav {
+          position: relative;
+        }
+
+        .menu-toggle {
+          display: inline-flex;
+        }
+
         nav {
           display: none;
+        }
+
+        .nav.nav-open nav {
+          position: absolute;
+          top: 100%;
+          left: -24px;
+          right: -24px;
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 0;
+          padding: 8px 24px 16px;
+          background: var(--bg-elev);
+          border-bottom: 1px solid var(--border);
+        }
+
+        nav a {
+          padding: 10px 0;
         }
       }
     </style>
@@ -308,12 +363,16 @@
           <span class="brand-dot" aria-hidden="true"></span>
           <span>NOUS</span>
         </a>
-        <nav aria-label="Primary">
+        <nav id="primary-nav" aria-label="Ana menü">
           <a href="#features" data-i18n="navFeatures">Özellikler</a>
+          <a href="#workflow" data-i18n="navWorkflow">İş Akışı</a>
           <a href="#architecture" data-i18n="navArchitecture">Mimari</a>
-          <a href="#deploy" data-i18n="navDeploy">Netlify</a>
+          <a href="#privacy" data-i18n="navPrivacy">Veri ve Kontrol</a>
+          <a href="#faq" data-i18n="navFaq">Sık Sorulanlar</a>
+          <a href="#deploy" data-i18n="navDeploy">Yayın</a>
         </nav>
-        <div class="lang-switch" role="group" aria-label="Language">
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-i18n="menuOpen">Menü</button>
+        <div class="lang-switch" role="group" aria-label="Dil seçimi">
           <button class="lang-btn active" type="button" data-lang="tr">TR</button>
           <button class="lang-btn" type="button" data-lang="de">DE</button>
         </div>
@@ -400,6 +459,86 @@
         </div>
       </section>
 
+      <section id="workflow">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 data-i18n="workflowTitle">Bağlamdan sürekliliğe</h2>
+            <p data-i18n="workflowLead">
+              NOUS yaklaşımı, proje bilgisini oturumlar ve araçlar arasında düzenli biçimde taşımaya odaklanır.
+            </p>
+          </div>
+          <div class="grid-3">
+            <article class="card">
+              <span class="step-num">01</span>
+              <h3 data-i18n="w1Title">Önemliyi kaydet</h3>
+              <p data-i18n="w1Body">Kararları, öğrenilenleri ve tekrar kullanılacak proje bilgisini belirgin hale getir.</p>
+            </article>
+            <article class="card">
+              <span class="step-num">02</span>
+              <h3 data-i18n="w2Title">İlgili bağlamı getir</h3>
+              <p data-i18n="w2Body">Yeni bir iş başlarken geçmişteki ilgili notları ve bağlantıları kullan.</p>
+            </article>
+            <article class="card">
+              <span class="step-num">03</span>
+              <h3 data-i18n="w3Title">Modeller arasında sürdür</h3>
+              <p data-i18n="w3Body">Çalışma bağlamını tek bir model oturumuna bağımlı bırakmadan devam ettir.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="privacy">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 data-i18n="privacyTitle">Kontrol sizde kalsın</h2>
+            <p data-i18n="privacyLead">
+              Yerel öncelikli ve sağlayıcıdan bağımsız yaklaşım; proje hafızasının nasıl yönetileceğini düşünmenin temelidir.
+            </p>
+          </div>
+          <div class="grid-3">
+            <article class="card">
+              <h3 data-i18n="p1Title">Yerel öncelik</h3>
+              <p data-i18n="p1Body">Hassas bağlam için kullanılan depolama ve araçların nerede çalıştığını değerlendirin.</p>
+            </article>
+            <article class="card">
+              <h3 data-i18n="p2Title">Sağlayıcı seçimi</h3>
+              <p data-i18n="p2Body">NOUS'un hafıza yaklaşımını kullandığınız model ve servislerden ayrı düşünün.</p>
+            </article>
+            <article class="card">
+              <h3 data-i18n="p3Title">Açık sınırlar</h3>
+              <p data-i18n="p3Body">Verinin hangi entegrasyonla işlendiğini ve ilgili servisin politikasını ayrıca kontrol edin.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 data-i18n="faqTitle">Sık sorulanlar</h2>
+            <p data-i18n="faqLead">NOUS'un hafıza katmanı olarak rolüne ve bu tanıtım sitesinin dağıtımına dair kısa yanıtlar.</p>
+          </div>
+          <div class="faq-list">
+            <details class="card">
+              <summary data-i18n="q1">NOUS bir yapay zeka modeli mi?</summary>
+              <p data-i18n="a1">Hayır. NOUS; modeller arasında proje bağlamı, kararlar ve çalışma geçmişi için süreklilik sağlamayı amaçlayan bir hafıza ve orkestrasyon yaklaşımıdır.</p>
+            </details>
+            <details class="card">
+              <summary data-i18n="q2">NOUS belirli bir sağlayıcıya bağlı mı?</summary>
+              <p data-i18n="a2">Temel hedef sağlayıcıdan bağımsız çalışmaktır. Kullanılabilir modeller ve entegrasyonlar kurulumunuza bağlıdır.</p>
+            </details>
+            <details class="card">
+              <summary data-i18n="q3">Proje verilerim nerede saklanır?</summary>
+              <p data-i18n="a3">Bu, kullandığınız NOUS kurulumuna ve bağlı araçlara göre değişir. Yerel depolama, model ve servis ayarlarınızı ayrıca inceleyin.</p>
+            </details>
+            <details class="card">
+              <summary data-i18n="q4">Bu site nasıl yayınlanır?</summary>
+              <p data-i18n="a4">Bu statik tanıtım sitesi, kök dizindeki netlify.toml ayarlarıyla ek derleme adımı olmadan Netlify'da yayınlanabilir.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
       <section id="deploy">
         <div class="wrap">
           <div class="section-head">
@@ -448,8 +587,38 @@
       const translations = {
         tr: {
           navFeatures: "Özellikler",
+          navWorkflow: "İş Akışı",
           navArchitecture: "Mimari",
-          navDeploy: "Netlify",
+          navPrivacy: "Veri ve Kontrol",
+          navFaq: "Sık Sorulanlar",
+          navDeploy: "Yayın",
+          menuOpen: "Menü",
+          workflowTitle: "Bağlamdan sürekliliğe",
+          workflowLead: "NOUS yaklaşımı, proje bilgisini oturumlar ve araçlar arasında düzenli biçimde taşımaya odaklanır.",
+          w1Title: "Önemliyi kaydet",
+          w1Body: "Kararları, öğrenilenleri ve tekrar kullanılacak proje bilgisini belirgin hale getir.",
+          w2Title: "İlgili bağlamı getir",
+          w2Body: "Yeni bir iş başlarken geçmişteki ilgili notları ve bağlantıları kullan.",
+          w3Title: "Modeller arasında sürdür",
+          w3Body: "Çalışma bağlamını tek bir model oturumuna bağımlı bırakmadan devam ettir.",
+          privacyTitle: "Kontrol sizde kalsın",
+          privacyLead: "Yerel öncelikli ve sağlayıcıdan bağımsız yaklaşım; proje hafızasının nasıl yönetileceğini düşünmenin temelidir.",
+          p1Title: "Yerel öncelik",
+          p1Body: "Hassas bağlam için kullanılan depolama ve araçların nerede çalıştığını değerlendirin.",
+          p2Title: "Sağlayıcı seçimi",
+          p2Body: "NOUS'un hafıza yaklaşımını kullandığınız model ve servislerden ayrı düşünün.",
+          p3Title: "Açık sınırlar",
+          p3Body: "Verinin hangi entegrasyonla işlendiğini ve ilgili servisin politikasını ayrıca kontrol edin.",
+          faqTitle: "Sık sorulanlar",
+          faqLead: "NOUS'un hafıza katmanı olarak rolüne ve bu tanıtım sitesinin dağıtımına dair kısa yanıtlar.",
+          q1: "NOUS bir yapay zeka modeli mi?",
+          a1: "Hayır. NOUS; modeller arasında proje bağlamı, kararlar ve çalışma geçmişi için süreklilik sağlamayı amaçlayan bir hafıza ve orkestrasyon yaklaşımıdır.",
+          q2: "NOUS belirli bir sağlayıcıya bağlı mı?",
+          a2: "Temel hedef sağlayıcıdan bağımsız çalışmaktır. Kullanılabilir modeller ve entegrasyonlar kurulumunuza bağlıdır.",
+          q3: "Proje verilerim nerede saklanır?",
+          a3: "Bu, kullandığınız NOUS kurulumuna ve bağlı araçlara göre değişir. Yerel depolama, model ve servis ayarlarınızı ayrıca inceleyin.",
+          q4: "Bu site nasıl yayınlanır?",
+          a4: "Bu statik tanıtım sitesi, kök dizindeki netlify.toml ayarlarıyla ek derleme adımı olmadan Netlify'da yayınlanabilir.",
           eyebrow: "YEREL HAFIZA VE ÇOKLU YAPAY ZEKA",
           heroTitle: "Modeller değişir, NOUS hafızası kalır.",
           heroLead:
@@ -486,8 +655,38 @@
         },
         de: {
           navFeatures: "Funktionen",
+          navWorkflow: "Ablauf",
           navArchitecture: "Architektur",
-          navDeploy: "Netlify",
+          navPrivacy: "Daten & Kontrolle",
+          navFaq: "FAQ",
+          navDeploy: "Bereitstellung",
+          menuOpen: "Menü",
+          workflowTitle: "Vom Kontext zur Kontinuität",
+          workflowLead: "NOUS konzentriert sich darauf, Projektwissen strukturiert über Sitzungen und Tools hinweg verfügbar zu halten.",
+          w1Title: "Wichtiges festhalten",
+          w1Body: "Entscheidungen, Erkenntnisse und wiederverwendbares Projektwissen sichtbar machen.",
+          w2Title: "Relevanten Kontext abrufen",
+          w2Body: "Bei neuen Aufgaben passende frühere Notizen und Verknüpfungen nutzen.",
+          w3Title: "Modellübergreifend fortfahren",
+          w3Body: "Den Arbeitskontext fortführen, ohne ihn an eine einzelne Modellsitzung zu binden.",
+          privacyTitle: "Die Kontrolle behalten",
+          privacyLead: "Lokal orientiertes und anbieterunabhängiges Denken bildet die Grundlage für den bewussten Umgang mit Projekterinnerungen.",
+          p1Title: "Lokal zuerst",
+          p1Body: "Prüfen Sie, wo der Speicher und die Tools für sensible Kontexte ausgeführt werden.",
+          p2Title: "Anbieterwahl",
+          p2Body: "Betrachten Sie den NOUS-Speicheransatz getrennt von den verwendeten Modellen und Diensten.",
+          p3Title: "Klare Grenzen",
+          p3Body: "Prüfen Sie, über welche Integration Daten verarbeitet werden und welche Richtlinien für den Dienst gelten.",
+          faqTitle: "Häufige Fragen",
+          faqLead: "Kurze Antworten zur Rolle von NOUS als Speicherschicht und zur Veröffentlichung dieser Infoseite.",
+          q1: "Ist NOUS ein KI-Modell?",
+          a1: "Nein. NOUS ist ein Speicher- und Orchestrierungsansatz, der Kontinuität für Projektkontext, Entscheidungen und Arbeitsverlauf über Modelle hinweg ermöglichen soll.",
+          q2: "Ist NOUS an einen bestimmten Anbieter gebunden?",
+          a2: "Das grundlegende Ziel ist Anbieterunabhängigkeit. Verfügbare Modelle und Integrationen hängen von Ihrer Einrichtung ab.",
+          q3: "Wo werden meine Projektdaten gespeichert?",
+          a3: "Das hängt von Ihrer NOUS-Installation und den verbundenen Tools ab. Prüfen Sie die Einstellungen für lokalen Speicher, Modelle und Dienste separat.",
+          q4: "Wie wird diese Website veröffentlicht?",
+          a4: "Diese statische Infoseite kann mithilfe der netlify.toml im Stammverzeichnis ohne zusätzlichen Build-Schritt auf Netlify veröffentlicht werden.",
           eyebrow: "LOKALER SPEICHER UND MULTI-KI",
           heroTitle: "Modelle wechseln, NOUS bleibt.",
           heroLead:
@@ -526,6 +725,8 @@
 
       const buttons = document.querySelectorAll(".lang-btn");
       const nodes = document.querySelectorAll("[data-i18n]");
+      const menuToggle = document.querySelector(".menu-toggle");
+      const nav = document.querySelector("#primary-nav");
 
       function setLang(lang) {
         const dict = translations[lang] || translations.tr;
@@ -541,6 +742,19 @@
 
       buttons.forEach((btn) => {
         btn.addEventListener("click", () => setLang(btn.dataset.lang));
+      });
+
+      menuToggle.addEventListener("click", () => {
+        const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+        menuToggle.setAttribute("aria-expanded", String(!isOpen));
+        document.querySelector(".nav").classList.toggle("nav-open", !isOpen);
+      });
+
+      nav.addEventListener("click", (event) => {
+        if (event.target.closest("a")) {
+          menuToggle.setAttribute("aria-expanded", "false");
+          document.querySelector(".nav").classList.remove("nav-open");
+        }
       });
     </script>
   </body>
