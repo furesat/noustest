@@ -136,177 +136,33 @@
       }
 
       .hero {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
         padding: 96px 0 72px;
       }
 
-      .hero .wrap {
-        display: grid;
-        grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
-        align-items: center;
-        gap: clamp(32px, 6vw, 72px);
-      }
-
-      .hero-copy {
-        min-width: 0;
-      }
-
-      .hero-copy .hero-motion {
-        display: none;
-      }
-
-      .hero-motion {
-        width: 100%;
-        aspect-ratio: 4 / 3;
-        max-height: 380px;
+      .hero-universe {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
         overflow: hidden;
-        border: 1px solid rgba(110, 168, 255, 0.2);
-        border-radius: 24px;
-        background:
-          radial-gradient(circle at 50% 50%, rgba(94, 234, 212, 0.12), transparent 34%),
-          linear-gradient(145deg, rgba(110, 168, 255, 0.08), rgba(16, 20, 28, 0.7));
-        box-shadow: inset 0 1px rgba(255, 255, 255, 0.04);
+        pointer-events: none;
       }
 
-      .hero-motion svg {
+      .hero-universe iframe {
         display: block;
         width: 100%;
         height: 100%;
+        border: 0;
+        opacity: .8;
       }
 
-      .motion-flow {
-        stroke-dasharray: 5 10;
-        animation: signal-flow 12s linear infinite;
-      }
-
-      .motion-pulse {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: signal-pulse 3.6s ease-in-out infinite;
-      }
-
-      .motion-pulse.delay {
-        animation-delay: -1.8s;
-      }
-
-      @keyframes signal-flow {
-        to {
-          stroke-dashoffset: -120;
-        }
-      }
-
-      @keyframes signal-pulse {
-        50% {
-          opacity: 0.45;
-          transform: scale(1.12);
-        }
-      }
-
-      .hero .wrap {
-        display: grid;
-        grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
-        align-items: center;
-        gap: clamp(32px, 6vw, 72px);
-      }
-
-      .hero-motion {
-        width: 100%;
-        aspect-ratio: 4 / 3;
-        max-height: 380px;
-        overflow: hidden;
-        border: 1px solid rgba(110, 168, 255, 0.2);
-        border-radius: 24px;
-        background:
-          radial-gradient(circle at 50% 50%, rgba(94, 234, 212, 0.12), transparent 34%),
-          linear-gradient(145deg, rgba(110, 168, 255, 0.08), rgba(16, 20, 28, 0.7));
-        box-shadow: inset 0 1px rgba(255, 255, 255, 0.04);
-      }
-
-      .hero-motion svg {
-        display: block;
-        width: 100%;
-        height: 100%;
-      }
-
-      .motion-flow {
-        stroke-dasharray: 5 10;
-        animation: signal-flow 12s linear infinite;
-      }
-
-      .motion-pulse {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: signal-pulse 3.6s ease-in-out infinite;
-      }
-
-      .motion-pulse.delay {
-        animation-delay: -1.8s;
-      }
-
-      @keyframes signal-flow {
-        to {
-          stroke-dashoffset: -120;
-        }
-      }
-
-      @keyframes signal-pulse {
-        50% {
-          opacity: 0.45;
-          transform: scale(1.12);
-        }
-      }
-
-      .hero .wrap {
-        display: grid;
-        grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
-        align-items: center;
-        gap: clamp(32px, 6vw, 72px);
-      }
-
-      .hero-motion {
-        width: 100%;
-        aspect-ratio: 4 / 3;
-        max-height: 380px;
-        overflow: hidden;
-        border: 1px solid rgba(110, 168, 255, 0.2);
-        border-radius: 24px;
-        background:
-          radial-gradient(circle at 50% 50%, rgba(94, 234, 212, 0.12), transparent 34%),
-          linear-gradient(145deg, rgba(110, 168, 255, 0.08), rgba(16, 20, 28, 0.7));
-        box-shadow: inset 0 1px rgba(255, 255, 255, 0.04);
-      }
-
-      .hero-motion svg {
-        display: block;
-        width: 100%;
-        height: 100%;
-      }
-
-      .motion-flow {
-        stroke-dasharray: 5 10;
-        animation: signal-flow 12s linear infinite;
-      }
-
-      .motion-pulse {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: signal-pulse 3.6s ease-in-out infinite;
-      }
-
-      .motion-pulse.delay {
-        animation-delay: -1.8s;
-      }
-
-      @keyframes signal-flow {
-        to {
-          stroke-dashoffset: -120;
-        }
-      }
-
-      @keyframes signal-pulse {
-        50% {
-          opacity: 0.45;
-          transform: scale(1.12);
-        }
+      .hero-universe::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, rgba(9, 11, 15, .95), rgba(9, 11, 15, .75) 48%, rgba(9, 11, 15, .2));
       }
 
       .eyebrow {
@@ -543,14 +399,8 @@
           transition-duration: 0.01ms !important;
         }
 
-        .motion-flow,
-        .motion-pulse {
-          animation: none;
-        }
-
-        .motion-flow,
-        .motion-pulse {
-          animation: none;
+        .hero-universe {
+          display: none;
         }
       }
 
@@ -563,13 +413,8 @@
           padding: 56px 0 44px;
         }
 
-        .hero .wrap {
-          grid-template-columns: 1fr;
-        }
-
-        .hero-motion {
-          max-width: 540px;
-          margin: 0 auto;
+        .hero-universe::after {
+          background: linear-gradient(180deg, rgba(9, 11, 15, .6), rgba(9, 11, 15, .87));
         }
 
         .grid-3,
@@ -601,15 +446,6 @@
       @media (max-width: 900px) {
         .experience-layout {
           grid-template-columns: 1fr;
-        }
-
-        .hero .wrap {
-          grid-template-columns: 1fr;
-        }
-
-        .hero-motion {
-          max-width: 540px;
-          margin: 0 auto;
         }
       }
 
@@ -677,86 +513,17 @@
 
     <main id="top">
       <section class="hero" style="border-top: 0;">
+        <div class="hero-universe" aria-hidden="true" inert></div>
         <div class="wrap">
-          <div class="hero-copy">
-          <div class="hero-copy">
-            <div class="eyebrow" data-i18n="eyebrow">YEREL HAFIZA VE ÇOKLU YAPAY ZEKA</div>
-            <h1 data-i18n="heroTitle">Modeller değişir, NOUS hafızası kalır.</h1>
-            <p class="lead" data-i18n="heroLead">
-              NOUS, bağlamı, kararları ve çalışma geçmişini tek bir sağlayıcıya kilitlenmeden saklayan,
-              çoklu model iş akışlarını ortak bir zeminde buluşturan hafıza mimarisidir.
-            </p>
-            <div class="actions">
-              <a class="btn btn-primary" href="#features" data-i18n="ctaPrimary">Özellikleri İncele</a>
-              <a class="btn btn-secondary" href="#faq" data-i18n="ctaSecondary">Sık Sorulanlar</a>
-            </div>
-          </div>
-          <div class="hero-motion" aria-hidden="true">
-            <svg viewBox="0 0 480 360" focusable="false">
-              <defs>
-                <linearGradient id="memory-gradient" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#6ea8ff" />
-                  <stop offset="1" stop-color="#5eead4" />
-                </linearGradient>
-              </defs>
-              <g fill="none" stroke="rgba(154,166,184,0.2)" stroke-width="1">
-                <circle cx="240" cy="180" r="118" />
-                <circle cx="240" cy="180" r="76" />
-              </g>
-              <g fill="none" stroke="url(#memory-gradient)" stroke-width="1.5" opacity="0.72">
-                <path class="motion-flow" d="M92 104 178 148M388 104 302 148M92 256 178 212M388 256 302 212" />
-                <path d="M240 91v42M240 227v42M151 180h42M287 180h42" opacity="0.45" />
-              </g>
-              <g fill="#10141c" stroke="url(#memory-gradient)" stroke-width="2">
-                <circle class="motion-pulse" cx="92" cy="104" r="23" />
-                <circle class="motion-pulse delay" cx="388" cy="104" r="23" />
-                <circle class="motion-pulse delay" cx="92" cy="256" r="23" />
-                <circle class="motion-pulse" cx="388" cy="256" r="23" />
-                <circle cx="240" cy="180" r="54" fill="#101820" />
-              </g>
-              <g fill="url(#memory-gradient)">
-                <circle cx="92" cy="104" r="4" />
-                <circle cx="388" cy="104" r="4" />
-                <circle cx="92" cy="256" r="4" />
-                <circle cx="388" cy="256" r="4" />
-                <circle cx="240" cy="180" r="8" />
-              </g>
-              <text x="240" y="188" text-anchor="middle" fill="#eef2f7" font-family="system-ui, sans-serif" font-size="18" font-weight="700" letter-spacing="3">NOUS</text>
-            </svg>
-          </div>
-          </div>
-          <div class="hero-motion" aria-hidden="true">
-            <svg viewBox="0 0 480 360" focusable="false">
-              <defs>
-                <linearGradient id="memory-gradient" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#6ea8ff" />
-                  <stop offset="1" stop-color="#5eead4" />
-                </linearGradient>
-              </defs>
-              <g fill="none" stroke="rgba(154,166,184,0.2)" stroke-width="1">
-                <circle cx="240" cy="180" r="118" />
-                <circle cx="240" cy="180" r="76" />
-              </g>
-              <g fill="none" stroke="url(#memory-gradient)" stroke-width="1.5" opacity="0.72">
-                <path class="motion-flow" d="M92 104 178 148M388 104 302 148M92 256 178 212M388 256 302 212" />
-                <path d="M240 91v42M240 227v42M151 180h42M287 180h42" opacity="0.45" />
-              </g>
-              <g fill="#10141c" stroke="url(#memory-gradient)" stroke-width="2">
-                <circle class="motion-pulse" cx="92" cy="104" r="23" />
-                <circle class="motion-pulse delay" cx="388" cy="104" r="23" />
-                <circle class="motion-pulse delay" cx="92" cy="256" r="23" />
-                <circle class="motion-pulse" cx="388" cy="256" r="23" />
-                <circle cx="240" cy="180" r="54" fill="#101820" />
-              </g>
-              <g fill="url(#memory-gradient)">
-                <circle cx="92" cy="104" r="4" />
-                <circle cx="388" cy="104" r="4" />
-                <circle cx="92" cy="256" r="4" />
-                <circle cx="388" cy="256" r="4" />
-                <circle cx="240" cy="180" r="8" />
-              </g>
-              <text x="240" y="188" text-anchor="middle" fill="#eef2f7" font-family="system-ui, sans-serif" font-size="18" font-weight="700" letter-spacing="3">NOUS</text>
-            </svg>
+          <div class="eyebrow" data-i18n="eyebrow">YEREL HAFIZA VE ÇOKLU YAPAY ZEKA</div>
+          <h1 data-i18n="heroTitle">Modeller değişir, NOUS hafızası kalır.</h1>
+          <p class="lead" data-i18n="heroLead">
+            NOUS, bağlamı, kararları ve çalışma geçmişini tek bir sağlayıcıya kilitlenmeden saklayan,
+            çoklu model iş akışlarını ortak bir zeminde buluşturan hafıza mimarisidir.
+          </p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#features" data-i18n="ctaPrimary">Özellikleri İncele</a>
+            <a class="btn btn-secondary" href="#faq" data-i18n="ctaSecondary">Sık Sorulanlar</a>
           </div>
         </div>
       </section>
@@ -1128,6 +895,44 @@
       }
 
       setLang(getPreferredLanguage());
+
+      const universe = document.querySelector(".hero-universe");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let universeDocument;
+
+      async function syncUniverse() {
+        if (reducedMotion.matches) {
+          universe.replaceChildren();
+          return;
+        }
+
+        // Embed the local source without changing its standalone page or framing headers.
+        universeDocument ??= fetch("./universe-consciousness-v2.html")
+          .then((response) => response.ok ? response.text() : null)
+          .catch(() => null);
+
+        const source = await universeDocument;
+        if (!source || reducedMotion.matches || universe.firstElementChild) return;
+
+        const scene = new DOMParser().parseFromString(source, "text/html");
+        const canvasOnly = scene.createElement("style");
+        canvasOnly.textContent = `
+          html, body { height: 100%; min-height: 0; overflow: hidden; }
+          body > :not(canvas) { display: none !important; }
+          #cosmos { z-index: 0; }
+          #network { z-index: 1; }
+        `;
+        scene.head.append(canvasOnly);
+
+        const frame = document.createElement("iframe");
+        frame.title = "Evren animasyonu";
+        frame.tabIndex = -1;
+        frame.srcdoc = "<!doctype html>" + scene.documentElement.outerHTML;
+        universe.append(frame);
+      }
+
+      reducedMotion.addEventListener("change", syncUniverse);
+      syncUniverse();
 
       buttons.forEach((btn) => {
         btn.addEventListener("click", () => setLang(btn.dataset.lang, true));
