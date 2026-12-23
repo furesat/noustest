@@ -28,6 +28,9 @@
 
       html {
         scroll-behavior: smooth;
+        background:
+          radial-gradient(900px 460px at 50% -10%, rgba(110, 168, 255, 0.14), transparent 65%),
+          var(--bg);
       }
 
       section[id] {
@@ -42,10 +45,6 @@
       body {
         margin: 0;
         font-family: "Inter", system-ui, -apple-system, sans-serif;
-        background:
-          radial-gradient(900px 460px at 50% -10%, rgba(110, 168, 255, 0.14), transparent 65%),
-          radial-gradient(600px 360px at 85% 15%, rgba(94, 234, 212, 0.08), transparent 60%),
-          var(--bg);
         color: var(--text);
         line-height: 1.6;
         -webkit-font-smoothing: antialiased;
@@ -68,7 +67,7 @@
         top: 0;
         z-index: 20;
         backdrop-filter: blur(14px);
-        background: rgba(9, 11, 15, 0.78);
+        background: rgba(5, 7, 14, 0.55);
         border-bottom: 1px solid var(--border);
       }
 
@@ -135,8 +134,76 @@
         font-weight: 600;
       }
 
+      /* The canvases lie behind the page. The body must stay without a background, or it covers them. */
+      .cosmos {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+      }
+
+      .cosmos canvas {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100vh;
+        height: 100lvh;
+      }
+
       .hero {
-        padding: 96px 0 72px;
+        display: flex;
+        align-items: center;
+        min-height: calc(100vh - 69px);
+        min-height: calc(100svh - 69px);
+        padding: 56px 0;
+      }
+
+      .hero-copy {
+        max-width: min(540px, 46vw);
+        text-shadow: 0 1px 18px rgba(2, 4, 11, 0.85);
+      }
+
+      .hero .btn {
+        text-shadow: none;
+      }
+
+      button.btn {
+        color: var(--text);
+        font-family: inherit;
+        cursor: pointer;
+      }
+
+      header,
+      main,
+      footer {
+        transition: opacity 0.6s ease;
+      }
+
+      .deep header,
+      .deep main,
+      .deep footer {
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.6s ease, visibility 0s 0.6s;
+      }
+
+      .deep {
+        overflow: hidden;
+      }
+
+      .deep-exit {
+        position: fixed;
+        left: 50%;
+        bottom: calc(24px + env(safe-area-inset-bottom));
+        z-index: 30;
+        min-height: 44px;
+        transform: translateX(-50%);
+        background: rgba(7, 11, 25, 0.7);
+      }
+
+      .deep-exit[hidden] {
+        display: none;
       }
 
       .eyebrow {
@@ -235,7 +302,7 @@
       }
 
       .card {
-        background: var(--bg-card);
+        background: rgba(15, 20, 30, 0.86);
         border: 1px solid var(--border);
         border-radius: var(--radius);
         padding: 24px;
@@ -380,7 +447,7 @@
         }
 
         .hero {
-          padding: 56px 0 44px;
+          padding: 0 0 32px;
         }
 
         .grid-3,
@@ -412,6 +479,18 @@
       @media (max-width: 900px) {
         .experience-layout {
           grid-template-columns: 1fr;
+        }
+      }
+
+      /* Upright screens: the picture above, the text below. */
+      @media (max-aspect-ratio: 23/20) {
+        .hero {
+          align-items: flex-end;
+          padding-top: 46vh;
+        }
+
+        .hero-copy {
+          max-width: none;
         }
       }
 
@@ -455,6 +534,12 @@
     </style>
   </head>
   <body>
+    <div class="cosmos" aria-hidden="true">
+      <canvas id="cosmos"></canvas>
+      <canvas id="cosmos-net"></canvas>
+    </div>
+    <button class="btn deep-exit" type="button" data-i18n="deepExit" hidden>Sayfaya dön</button>
+
     <header>
       <div class="wrap nav">
         <a class="brand" href="#top">
@@ -480,15 +565,18 @@
     <main id="top">
       <section class="hero" style="border-top: 0;">
         <div class="wrap">
-          <div class="eyebrow" data-i18n="eyebrow">YEREL HAFIZA VE ÇOKLU YAPAY ZEKA</div>
-          <h1 data-i18n="heroTitle">Modeller değişir, NOUS hafızası kalır.</h1>
-          <p class="lead" data-i18n="heroLead">
-            NOUS, bağlamı, kararları ve çalışma geçmişini tek bir sağlayıcıya kilitlenmeden saklayan,
-            çoklu model iş akışlarını ortak bir zeminde buluşturan hafıza mimarisidir.
-          </p>
-          <div class="actions">
-            <a class="btn btn-primary" href="#features" data-i18n="ctaPrimary">Özellikleri İncele</a>
-            <a class="btn btn-secondary" href="#faq" data-i18n="ctaSecondary">Sık Sorulanlar</a>
+          <div class="hero-copy">
+            <div class="eyebrow" data-i18n="eyebrow">YEREL HAFIZA VE ÇOKLU YAPAY ZEKA</div>
+            <h1 data-i18n="heroTitle">Modeller değişir, NOUS hafızası kalır.</h1>
+            <p class="lead" data-i18n="heroLead">
+              NOUS, bağlamı, kararları ve çalışma geçmişini tek bir sağlayıcıya kilitlenmeden saklayan,
+              çoklu model iş akışlarını ortak bir zeminde buluşturan hafıza mimarisidir.
+            </p>
+            <div class="actions">
+              <a class="btn btn-primary" href="#features" data-i18n="ctaPrimary">Özellikleri İncele</a>
+              <a class="btn btn-secondary" href="#faq" data-i18n="ctaSecondary">Sık Sorulanlar</a>
+              <button class="btn btn-secondary" id="deep-enter" type="button" data-i18n="deepEnter">Evrene gir</button>
+            </div>
           </div>
         </div>
       </section>
@@ -740,7 +828,9 @@
           s3Body: "Çoklu model ve araç entegrasyonu.",
           s4Title: "Süreklilik",
           s4Body: "Oturumlar arası tutarlı bağlam.",
-          backToTop: "Sayfanın başına dön"
+          backToTop: "Sayfanın başına dön",
+          deepEnter: "Evrene gir",
+          deepExit: "Sayfaya dön"
         },
         de: {
           pageTitle: "NOUS — Lokales Gedächtnis und Multi-KI-Architektur",
@@ -804,7 +894,9 @@
           s3Body: "Multi-Modell- und Tool-Integration.",
           s4Title: "Kontinuität",
           s4Body: "Konsistenter Kontext über Sitzungen hinweg.",
-          backToTop: "Zum Seitenanfang"
+          backToTop: "Zum Seitenanfang",
+          deepEnter: "Ins Universum",
+          deepExit: "Zurück zur Seite"
         }
       };
 
@@ -897,6 +989,401 @@
           menuToggle.focus();
         }
       });
+    </script>
+
+    <script>
+      // Living background: a black hole with a neural web inside. Without WebGL the plain page stays.
+      (() => {
+        "use strict";
+        const sky = document.getElementById("cosmos");
+        const web = document.getElementById("cosmos-net");
+        const root = document.documentElement;
+        const holder = sky.parentElement;
+        const enter = document.getElementById("deep-enter");
+        const exit = document.querySelector(".deep-exit");
+        const calm = matchMedia("(prefers-reduced-motion: reduce)");
+        const gl = sky.getContext("webgl", { alpha: false, antialias: false });
+        const ctx = web.getContext("2d");
+        const shader = `
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
+        precision highp float;
+        #else
+        precision mediump float;
+        #endif
+        uniform vec2 u_resolution;
+        uniform float u_time;
+        uniform vec2 u_mouse;
+        uniform vec2 u_core;
+        uniform float u_scroll;
+        uniform float u_theme;
+        uniform float u_deep;
+        uniform vec2 u_pulsePos;
+        uniform float u_pulseAge;
+
+        #define PI 3.14159265359
+
+        float hash21(vec2 p){
+          p=fract(p*vec2(123.34,456.21));
+          p+=dot(p,p+45.32);
+          return fract(p.x*p.y);
+        }
+        float noise(vec2 p){
+          vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
+          return mix(mix(hash21(i),hash21(i+vec2(1.,0.)),f.x),mix(hash21(i+vec2(0.,1.)),hash21(i+vec2(1.)),f.x),f.y);
+        }
+        float fbm(vec2 p){
+          float v=0.,a=.5;
+          mat2 m=mat2(.80,.60,-.60,.80);
+          for(int i=0;i<5;i++){v+=a*noise(p);p=m*p*2.03+17.17;a*=.5;}
+          return v;
+        }
+        float ridged(vec2 p){
+          float n=fbm(p);
+          n=1.0-abs(2.0*n-1.0);
+          return n*n*n;
+        }
+        mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+
+        float starLayer(vec2 uv,float scale,float seed,float t){
+          vec2 gv=fract(uv*scale)-.5;
+          vec2 id=floor(uv*scale);
+          float n=hash21(id+seed);
+          float keep=step(.965,n);
+          vec2 off=vec2(hash21(id+seed+2.1),hash21(id+seed+7.7))-.5;
+          float d=length(gv-off*.65);
+          float tw=.62+.38*sin(t*(1.2+n*2.4)+n*31.0);
+          float s=(1.0-smoothstep(0.0,.055,d))*keep*tw;
+          float cross=(1.0-smoothstep(0.0,.012,abs(gv.x-off.x*.65)))*(1.0-smoothstep(0.0,.12,abs(gv.y-off.y*.65)));
+          cross+=(1.0-smoothstep(0.0,.012,abs(gv.y-off.y*.65)))*(1.0-smoothstep(0.0,.12,abs(gv.x-off.x*.65)));
+          return s+cross*keep*.18;
+        }
+
+        void main(){
+          vec2 frag=gl_FragCoord.xy;
+          vec2 uv=(frag-.5*u_resolution)/min(u_resolution.x,u_resolution.y);
+          float asp=u_resolution.x/u_resolution.y;
+          float t=u_time;
+
+          vec2 core=u_core+(u_mouse-vec2(.5))*vec2(.055,.038);
+
+          vec2 p=uv-core;
+          float r=length(p);
+          float ang=atan(p.y,p.x);
+
+          // Gravitational lensing. Background bends, not merely the particles.
+          float lens=.085/(r*r+.075);
+          vec2 bent=p*(1.0+lens*.13);
+          bent=rot(.055*sin(t*.14)+.035*(u_mouse.x-.5))*bent;
+          vec2 suv=uv + normalize(p+vec2(1e-4))*lens*.028;
+
+          // Scroll and deep mode change the camera scale continuously.
+          float camera=1.0+u_scroll*.38+u_deep*.48;
+          vec2 q=bent*camera;
+          float swirl=.50/(r+.20)+t*.032;
+          vec2 sq=rot(swirl)*q;
+
+          vec3 darkBase=vec3(.004,.008,.022);
+          vec3 lightBase=vec3(.84,.91,.965);
+          vec3 col=mix(darkBase,lightBase,u_theme);
+
+          // Large-scale deep field, keeps light mode cosmic instead of plain white.
+          float haze=fbm(suv*1.15+vec2(t*.012,-t*.006));
+          float haze2=fbm(suv*2.4+vec2(-t*.008,t*.009)+7.7);
+          vec3 deepBlue=mix(vec3(.025,.11,.23),vec3(.18,.44,.69),u_theme);
+          vec3 violet=mix(vec3(.12,.055,.25),vec3(.43,.52,.77),u_theme);
+          col+=deepBlue*(haze-.36)*mix(.17,.11,u_theme);
+          col+=violet*max(0.,haze2-.58)*mix(.14,.07,u_theme);
+
+          // Star layers, sampled through the lens field.
+          float stars=0.;
+          stars+=starLayer(suv+vec2(t*.0018,0.),18.,1.1,t)*.62;
+          stars+=starLayer(suv*1.27-vec2(t*.0011,t*.0005),32.,8.2,t)*.56;
+          stars+=starLayer(suv*1.83+vec2(0.,t*.0010),55.,14.7,t)*.43;
+          vec3 starColor=mix(vec3(.78,.90,1.0),vec3(.15,.28,.42),u_theme);
+          col+=starColor*stars*mix(.72,.50,u_theme);
+
+          // Cosmic web / neural filaments. Multiple ridged fields fold around the core.
+          float webA=ridged(sq*2.1+vec2(1.3,-.7));
+          float webB=ridged(rot(-.78)*sq*3.4+vec2(-3.2,2.1));
+          float webC=ridged(sq*5.9+vec2(8.7,-4.2));
+          float web=pow(max(webA*.74+webB*.47+webC*.26-.63,0.0),1.42);
+          float webMask=(1.0-smoothstep(.17,2.2,r))*(1.0-smoothstep(2.0,2.8,r));
+          vec3 cyan=mix(vec3(.16,.60,1.0),vec3(.06,.30,.52),u_theme);
+          vec3 ice=mix(vec3(.64,.86,1.0),vec3(.12,.26,.43),u_theme);
+          col+=mix(cyan,ice,webB)*web*webMask*mix(.62,.30,u_theme);
+
+          // Fine living currents, like electrical activity passing through the cosmic web.
+          float current=sin(webA*19.0-webB*10.0+t*1.25+ang*3.0)*.5+.5;
+          current*=smoothstep(.62,.92,webA)*(1.0-smoothstep(.22,1.85,r));
+          col+=mix(vec3(.23,.70,1.),vec3(.08,.34,.56),u_theme)*current*mix(.10,.055,u_theme);
+
+          // Accretion plane. Elliptical due to viewpoint, segmented by moving density noise.
+          vec2 ep=rot(-.19+.025*sin(t*.09))*p;
+          float er=length(vec2(ep.x,ep.y*2.9));
+          float disk=exp(-abs(er-.62)*16.0);
+          float disk2=exp(-abs(er-.82)*24.0);
+          float density=.36+.64*fbm(p/max(r,1e-4)*2.4+vec2(r*3.1-t*.22, r*5.0+t*.06));
+          float front=.38+.62*smoothstep(-.24,.31,ep.y);
+          disk*=density*front;
+          vec3 gold=mix(vec3(1.0,.58,.20),vec3(.62,.31,.09),u_theme);
+          vec3 whiteHot=mix(vec3(.84,.94,1.),vec3(.13,.27,.42),u_theme);
+          col+=gold*disk*mix(.90,.38,u_theme);
+          col+=whiteHot*disk2*density*mix(.42,.19,u_theme);
+
+          // Photon ring and secondary lens rings.
+          float photon=exp(-abs(r-.305)*72.0);
+          float lensRing=exp(-abs(r-.37)*28.0)*.36 + exp(-abs(r-.46)*22.0)*.14;
+          col+=mix(vec3(.73,.90,1.),vec3(.10,.30,.49),u_theme)*photon*mix(1.45,.62,u_theme);
+          col+=cyan*lensRing*mix(.42,.20,u_theme);
+
+          // Event horizon. It stays genuinely dark in both themes.
+          float coreMask=1.0-smoothstep(.245,.285,r);
+          vec3 eventDark=mix(vec3(.0005,.0015,.004),vec3(.018,.045,.078),u_theme);
+          col=mix(col,eventDark,coreMask*.985);
+          float innerHalo=exp(-r*12.0)*(1.0-coreMask);
+          col+=cyan*innerHalo*mix(.17,.09,u_theme);
+
+          // Tiny mathematical signature inside the void, never a literal eye.
+          float sig=abs(sin(ang*3.0+t*.17))*exp(-abs(r-.11)*58.0);
+          sig+=abs(sin(ang*5.0-t*.11))*exp(-abs(r-.155)*62.0)*.55;
+          col+=mix(vec3(.22,.58,.91),vec3(.12,.28,.43),u_theme)*sig*mix(.09,.06,u_theme)*(1.0-coreMask*.55);
+
+          // User thought pulse: a spatial wave crossing the entire field.
+          vec2 pp=(u_pulsePos-vec2(.5))*vec2(asp,1.0);
+          float pd=length(uv-pp);
+          float age=u_pulseAge;
+          float radius=age*.56;
+          float pulse=exp(-abs(pd-radius)*42.0)*(1.0-smoothstep(0.0,2.7,age));
+          float pulse2=exp(-abs(pd-radius*.86)*60.0)*(1.0-smoothstep(0.0,2.3,age))*.45;
+          col+=mix(vec3(.32,.76,1.0),vec3(.08,.34,.56),u_theme)*(pulse+pulse2)*.55;
+
+          // Deep mode raises local contrast and strips UI light spill.
+          col*=1.0+u_deep*.08;
+          float vign=1.0-smoothstep(.30,1.52,length(vec2(uv.x/(asp*.72),uv.y)));
+          col*=mix(.78+vign*.22,1.0,u_theme*.35);
+
+          // Gentle filmic shoulder.
+          col=col/(1.0+max(col-1.0,0.0));
+          col=pow(max(col,0.0),vec3(mix(.92,1.03,u_theme)));
+          gl_FragColor=vec4(col,1.0);
+        }
+
+        `;
+
+        function compile(type, source) {
+          const part = gl.createShader(type);
+          gl.shaderSource(part, source);
+          gl.compileShader(part);
+          return part;
+        }
+
+        let at = {};
+        function start() {
+          if (!gl) return false;
+          const program = gl.createProgram();
+          gl.attachShader(program, compile(gl.VERTEX_SHADER, "attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }"));
+          gl.attachShader(program, compile(gl.FRAGMENT_SHADER, shader));
+          gl.linkProgram(program);
+          if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return false;
+          gl.useProgram(program);
+          gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+          const corner = gl.getAttribLocation(program, "a");
+          gl.enableVertexAttribArray(corner);
+          gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
+          at = {};
+          for (const name of ["resolution", "time", "mouse", "core", "scroll", "theme", "deep", "pulsePos", "pulseAge"]) {
+            at[name] = gl.getUniformLocation(program, "u_" + name);
+          }
+          return true;
+        }
+        if (!start()) {
+          holder.remove();
+          enter.remove();
+          return;
+        }
+
+        const mouse = { x: 0.5, y: 0.5, toX: 0.5, toY: 0.5 };
+        const pulse = { x: 0.5, y: 0.5, age: 99 };
+        let width = 1, height = 1, ratio = 1, core = { x: 0, y: 0 };
+        let time = 8.4, last = 0, depth = 0, deep = 0, deepTo = 0, nodes = [], edges = [], lost = false, odd = false;
+        const between = (a, b) => a + Math.random() * (b - a);
+
+        function build() {
+          nodes = [];
+          edges = [];
+          const count = width < 760 ? 120 : 220;
+          for (let i = 0; i < count; i++) {
+            const strand = i % 7;
+            const angle = between(0, Math.PI * 2) + strand * 0.78;
+            const far = Math.pow(Math.random(), 0.62) * 2.25 + 0.42;
+            const branch = Math.sin(far * 2.4 + strand) * 0.26;
+            nodes.push({
+              x: Math.cos(angle + branch) * far,
+              y: between(-0.76, 0.76) + Math.sin(angle * 2 + strand) * 0.18,
+              z: Math.sin(angle + branch) * far,
+              size: between(0.45, 1.65),
+              phase: between(0, Math.PI * 2),
+              kind: Math.random()
+            });
+          }
+          nodes.forEach((a, i) => {
+            const near = [];
+            for (let j = i + 1; j < count; j++) {
+              const b = nodes[j];
+              const d = (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2;
+              if (d < 0.66) near.push([d, j]);
+            }
+            near.sort((p, q) => p[0] - q[0]);
+            for (const [, j] of near.slice(0, a.kind > 0.82 ? 3 : 2)) edges.push({ a: i, b: j, phase: between(0, 8), hot: Math.random() > 0.88 });
+          });
+        }
+
+        function resize() {
+          const before = width;
+          width = web.clientWidth;
+          height = web.clientHeight;
+          ratio = Math.min(devicePixelRatio || 1, width < 760 ? 1 : 1.25);
+          for (const canvas of [sky, web]) {
+            canvas.width = Math.round(width * ratio);
+            canvas.height = Math.round(height * ratio);
+          }
+          gl.viewport(0, 0, sky.width, sky.height);
+          const wide = width / height > 1.15;
+          core = wide ? { x: (width / height) * 0.22, y: 0.015 } : { x: 0, y: (0.22 * height) / Math.min(width, height) };
+          if (!nodes.length || before < 760 !== width < 760) build();
+          scrolled();
+          if (calm.matches) draw();
+        }
+
+        // Bright at the top, quiet behind the text further down.
+        function scrolled() {
+          const way = Math.min(1, scrollY / Math.max(1, innerHeight * 0.8));
+          depth = Math.min(1.35, (scrollY / Math.max(1, root.scrollHeight - innerHeight)) * 1.65);
+          holder.style.opacity = deepTo ? 1 : (1 - way * 0.8).toFixed(3);
+        }
+
+        function drawWeb() {
+          const short = Math.min(width, height);
+          const mx = mouse.x, my = mouse.y;
+          const cx = width / 2 + core.x * short + (mx - 0.5) * width * 0.025;
+          const cy = height / 2 - core.y * short + (my - 0.5) * height * 0.022;
+          const ry = time * 0.035 + (mx - 0.5) * 0.13, rx = -0.12 + (my - 0.5) * 0.08;
+          const cosY = Math.cos(ry), sinY = Math.sin(ry), cosX = Math.cos(rx), sinX = Math.sin(rx);
+          const dots = nodes.map((n) => {
+            const x = n.x * cosY - n.z * sinY, z1 = n.x * sinY + n.z * cosY;
+            const y = n.y * cosX - z1 * sinX, z = n.y * sinX + z1 * cosX;
+            const scale = (short * 0.44) / Math.max(0.75, 4.35 - deep * 0.62 - z);
+            return { x: cx + x * scale, y: cy + y * scale, depth: Math.max(0, Math.min(1, (z + 2.4) / 4.8)) };
+          });
+          ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+          ctx.clearRect(0, 0, width, height);
+          const dot = (x, y, r, color) => {
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fill();
+          };
+          edges.forEach((e, i) => {
+            const a = dots[e.a], b = dots[e.b];
+            const alpha = 0.13 * (0.28 + (a.depth + b.depth) * 0.36) * (e.hot ? 1.45 : 1);
+            ctx.strokeStyle = `rgba(${e.hot ? "255,190,116" : "118,194,255"},${alpha})`;
+            ctx.lineWidth = e.hot ? 0.8 : 0.6;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+            if (e.hot || i % 13 === 0) {
+              const u = (time * 0.075 + e.phase) % 1;
+              dot(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, e.hot ? 1.25 : 0.9, e.hot ? "rgba(255,211,158,.45)" : "rgba(174,225,255,.45)");
+            }
+          });
+          dots.forEach((p, i) => {
+            const n = nodes[i], warm = n.kind > 0.94;
+            const alpha = 0.24 * (0.35 + p.depth * 0.65) * (0.55 + 0.45 * Math.sin(time * 0.7 + n.phase)) * (warm ? 1.5 : 1);
+            dot(p.x, p.y, n.size * (0.65 + p.depth * 0.45), `rgba(${warm ? "255,202,139" : "185,225,255"},${alpha})`);
+          });
+        }
+
+        function draw() {
+          if (lost) return;
+          gl.uniform2f(at.resolution, sky.width, sky.height);
+          gl.uniform1f(at.time, time);
+          gl.uniform2f(at.mouse, mouse.x, 1 - mouse.y);
+          gl.uniform2f(at.core, core.x, core.y);
+          gl.uniform1f(at.scroll, depth);
+          gl.uniform1f(at.theme, 0);
+          gl.uniform1f(at.deep, deep);
+          gl.uniform2f(at.pulsePos, pulse.x, pulse.y);
+          gl.uniform1f(at.pulseAge, pulse.age);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          drawWeb();
+        }
+
+        function frame(now) {
+          if (calm.matches) return;
+          requestAnimationFrame(frame);
+          // Below the opening the picture is faint: half the frames are enough.
+          odd = !odd;
+          if (odd && !deepTo && scrollY > innerHeight * 0.8) return;
+          const step = Math.min(0.06, (now - (last || now)) / 1000);
+          last = now;
+          const ease = 1 - Math.exp(-2.7 * step);
+          time += step;
+          pulse.age += step;
+          mouse.x += (mouse.toX - mouse.x) * ease;
+          mouse.y += (mouse.toY - mouse.y) * ease;
+          deep += (deepTo - deep) * ease;
+          draw();
+        }
+
+        function setDeep(on) {
+          if (on === !!deepTo) return;
+          deepTo = on ? 1 : 0;
+          root.classList.toggle("deep", on);
+          exit.hidden = !on;
+          scrolled();
+          (on ? exit : enter).focus({ preventScroll: true });
+          if (calm.matches) {
+            deep = deepTo;
+            draw();
+          }
+        }
+
+        enter.addEventListener("click", () => setDeep(true));
+        exit.addEventListener("click", () => setDeep(false));
+        addEventListener("keydown", (event) => {
+          if (event.key === "Escape") setDeep(false);
+        });
+        addEventListener("pointermove", (event) => {
+          mouse.toX = event.clientX / width;
+          mouse.toY = event.clientY / height;
+        }, { passive: true });
+        addEventListener("click", (event) => {
+          if (event.target.closest("a, button, summary, .card")) return;
+          pulse.x = event.clientX / width;
+          pulse.y = 1 - event.clientY / height;
+          pulse.age = 0;
+        });
+        addEventListener("scroll", scrolled, { passive: true });
+        addEventListener("resize", resize, { passive: true });
+        calm.addEventListener("change", () => {
+          last = 0;
+          if (calm.matches) draw();
+          else requestAnimationFrame(frame);
+        });
+        sky.addEventListener("webglcontextlost", (event) => {
+          event.preventDefault();
+          lost = true;
+        });
+        sky.addEventListener("webglcontextrestored", () => {
+          lost = !start();
+          resize();
+        });
+
+        resize();
+        requestAnimationFrame(frame);
+      })();
     </script>
   </body>
 </html>
