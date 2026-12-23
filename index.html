@@ -8,12 +8,6 @@
       name="description"
       content="Modeller değişir, NOUS hafızası kalır. Yerel öncelikli, modelden bağımsız hafıza katmanı ve çoklu yapay zeka orkestrasyonu."
     />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
     <style>
       :root {
         --bg: #090b0f;
@@ -34,6 +28,15 @@
 
       html {
         scroll-behavior: smooth;
+      }
+
+      section[id] {
+        scroll-margin-top: 84px;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent-2);
+        outline-offset: 3px;
       }
 
       body {
@@ -119,6 +122,8 @@
         color: var(--muted);
         font-family: "JetBrains Mono", monospace;
         font-size: 0.78rem;
+        min-width: 44px;
+        min-height: 44px;
         padding: 5px 11px;
         border-radius: 999px;
         cursor: pointer;
@@ -274,6 +279,50 @@
         color: #cfe0ff;
       }
 
+      .localized-inline,
+      .localized-block {
+        display: none;
+      }
+
+      html[lang="tr"] .localized-inline[lang="tr"],
+      html[lang="de"] .localized-inline[lang="de"] {
+        display: inline;
+      }
+
+      html[lang="tr"] .localized-block[lang="tr"],
+      html[lang="de"] .localized-block[lang="de"] {
+        display: block;
+      }
+
+      .experience-layout {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 36px;
+        align-items: start;
+      }
+
+      .experience-points {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border-top: 1px solid var(--border);
+      }
+
+      .experience-points li {
+        padding: 16px 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .experience-points strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      .experience-points span {
+        color: var(--muted);
+        font-size: 0.94rem;
+      }
+
       .faq-list {
         display: grid;
         gap: 12px;
@@ -317,10 +366,30 @@
         cursor: pointer;
       }
 
-      @media (max-width: 900px) {
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .hero {
+          padding: 64px 0 48px;
+        }
+      }
+
+      @media (max-width: 1080px) {
         .grid-3,
         .grid-4,
-        .deploy-box {
+        .deploy-box,
+        .experience-layout {
           grid-template-columns: 1fr;
         }
 
@@ -365,6 +434,7 @@
         </a>
         <nav id="primary-nav" aria-label="Ana menü">
           <a href="#features" data-i18n="navFeatures">Özellikler</a>
+          <a href="#experience"><span class="localized-inline" lang="tr">Uygulama</span><span class="localized-inline" lang="de">Einblick</span></a>
           <a href="#workflow" data-i18n="navWorkflow">İş Akışı</a>
           <a href="#architecture" data-i18n="navArchitecture">Mimari</a>
           <a href="#privacy" data-i18n="navPrivacy">Veri ve Kontrol</a>
@@ -423,6 +493,41 @@
               </p>
             </article>
           </div>
+        </div>
+      </section>
+
+      <section id="experience">
+        <div class="wrap experience-layout">
+          <div>
+            <div class="eyebrow">
+              <span class="localized-inline" lang="tr">NOUS’a yakından bakış</span>
+              <span class="localized-inline" lang="de">NOUS im Überblick</span>
+            </div>
+            <h2>
+              <span class="localized-block" lang="tr">Tek grup sohbeti, ortak çalışma hafızası.</span>
+              <span class="localized-block" lang="de">Ein Gruppenchat, ein gemeinsamer Arbeitskontext.</span>
+            </h2>
+            <p class="lead">
+              <span class="localized-block" lang="tr">NOUS; Mac uygulamasında birden fazla modeli aynı sohbet akışında buluşturur ve proje hafızasını bu çalışmanın ortak zemini olarak kullanır.</span>
+              <span class="localized-block" lang="de">NOUS bringt mehrere Modelle in der Mac-App in einem gemeinsamen Chat zusammen und nutzt das Projektgedächtnis als gemeinsame Grundlage.</span>
+            </p>
+          </div>
+          <ul class="experience-points">
+            <li>
+              <strong><span class="localized-inline" lang="tr">Birlikte çalışan modeller</span><span class="localized-inline" lang="de">Modelle im gemeinsamen Chat</span></strong>
+              <span>Sol · Astra · Terra · Oto · Opus · Sonnet · Copilot · Gemini</span>
+            </li>
+            <li>
+              <strong><span class="localized-inline" lang="tr">Ortak hafıza</span><span class="localized-inline" lang="de">Gemeinsames Gedächtnis</span></strong>
+              <span class="localized-inline" lang="tr">Konuşmalar ve proje bilgisi için süreklilik sağlayan ortak katman.</span>
+              <span class="localized-inline" lang="de">Eine gemeinsame Ebene für Kontinuität bei Gesprächen und Projektwissen.</span>
+            </li>
+            <li>
+              <strong><span class="localized-inline" lang="tr">Mac uygulaması</span><span class="localized-inline" lang="de">Mac-App</span></strong>
+              <span class="localized-inline" lang="tr">NOUS’un güncel ana yolu yerel Mac uygulamasıdır.</span>
+              <span class="localized-inline" lang="de">Der aktuelle Hauptweg von NOUS ist die native Mac-App.</span>
+            </li>
+          </ul>
         </div>
       </section>
 
@@ -586,6 +691,10 @@
     <script>
       const translations = {
         tr: {
+          pageTitle: "NOUS — Yerel Hafıza ve Çoklu Yapay Zeka Mimarisi",
+          pageDescription: "Modeller değişir, NOUS hafızası kalır. Yerel öncelikli, modelden bağımsız hafıza katmanı ve çoklu yapay zeka orkestrasyonu.",
+          navLabel: "Ana menü",
+          languageLabel: "Dil seçimi",
           navFeatures: "Özellikler",
           navWorkflow: "İş Akışı",
           navArchitecture: "Mimari",
@@ -593,6 +702,7 @@
           navFaq: "Sık Sorulanlar",
           navDeploy: "Yayın",
           menuOpen: "Menü",
+          menuClose: "Menüyü kapat",
           workflowTitle: "Bağlamdan sürekliliğe",
           workflowLead: "NOUS yaklaşımı, proje bilgisini oturumlar ve araçlar arasında düzenli biçimde taşımaya odaklanır.",
           w1Title: "Önemliyi kaydet",
@@ -654,6 +764,10 @@
           footerNote: "Türkçe ve Almanca destekli statik tanıtım sayfası"
         },
         de: {
+          pageTitle: "NOUS — Lokales Gedächtnis und Multi-KI-Architektur",
+          pageDescription: "Modelle wechseln, NOUS bleibt. Eine lokal orientierte, modellunabhängige Gedächtnisschicht für die Orchestrierung mehrerer KI-Modelle.",
+          navLabel: "Hauptnavigation",
+          languageLabel: "Sprachauswahl",
           navFeatures: "Funktionen",
           navWorkflow: "Ablauf",
           navArchitecture: "Architektur",
@@ -661,6 +775,7 @@
           navFaq: "FAQ",
           navDeploy: "Bereitstellung",
           menuOpen: "Menü",
+          menuClose: "Menü schließen",
           workflowTitle: "Vom Kontext zur Kontinuität",
           workflowLead: "NOUS konzentriert sich darauf, Projektwissen strukturiert über Sitzungen und Tools hinweg verfügbar zu halten.",
           w1Title: "Wichtiges festhalten",
@@ -728,6 +843,8 @@
       const menuToggle = document.querySelector(".menu-toggle");
       const nav = document.querySelector("#primary-nav");
       const navContainer = document.querySelector(".nav");
+      const languageSwitch = document.querySelector(".lang-switch");
+      const descriptionMeta = document.querySelector('meta[name="description"]');
 
       function setMenuOpen(isOpen) {
         menuToggle.setAttribute("aria-expanded", String(isOpen));
@@ -736,9 +853,13 @@
         menuToggle.textContent = translations[lang][isOpen ? "menuClose" : "menuOpen"];
       }
 
-      function setLang(lang) {
+      function setLang(lang, persist = false) {
         const dict = translations[lang] || translations.tr;
         document.documentElement.lang = lang;
+        document.title = dict.pageTitle;
+        descriptionMeta.setAttribute("content", dict.pageDescription);
+        nav.setAttribute("aria-label", dict.navLabel);
+        languageSwitch.setAttribute("aria-label", dict.languageLabel);
         nodes.forEach((el) => {
           const key = el.getAttribute("data-i18n");
           if (dict[key]) el.textContent = dict[key];
@@ -747,10 +868,29 @@
           btn.classList.toggle("active", btn.dataset.lang === lang);
         });
         setMenuOpen(menuToggle.getAttribute("aria-expanded") === "true");
+        if (persist) {
+          try {
+            localStorage.setItem("nous-language", lang);
+          } catch (error) {
+            console.warn("NOUS language preference could not be saved.", error);
+          }
+        }
       }
 
+      function getPreferredLanguage() {
+        try {
+          const saved = localStorage.getItem("nous-language");
+          if (saved === "tr" || saved === "de") return saved;
+        } catch (error) {
+          console.warn("NOUS language preference could not be read.", error);
+        }
+        return navigator.language.toLowerCase().startsWith("de") ? "de" : "tr";
+      }
+
+      setLang(getPreferredLanguage());
+
       buttons.forEach((btn) => {
-        btn.addEventListener("click", () => setLang(btn.dataset.lang));
+        btn.addEventListener("click", () => setLang(btn.dataset.lang, true));
       });
 
       menuToggle.addEventListener("click", () => {
@@ -759,6 +899,22 @@
 
       nav.addEventListener("click", (event) => {
         if (event.target.closest("a")) {
+          setMenuOpen(false);
+        }
+      });
+
+      document.addEventListener("click", (event) => {
+        if (
+          menuToggle.getAttribute("aria-expanded") === "true" &&
+          event.target instanceof Node &&
+          !navContainer.contains(event.target)
+        ) {
+          setMenuOpen(false);
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        if (window.innerWidth > 1080) {
           setMenuOpen(false);
         }
       });
