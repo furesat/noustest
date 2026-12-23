@@ -8,6 +8,13 @@
       name="description"
       content="Modeller değişir, NOUS hafızası kalır. Yerel öncelikli, modelden bağımsız hafıza katmanı ve çoklu yapay zeka orkestrasyonu."
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="NOUS — Yerel Hafıza ve Çoklu Yapay Zeka Mimarisi" />
+    <meta
+      property="og:description"
+      content="Modeller değişir, NOUS hafızası kalır. Yerel öncelikli, modelden bağımsız hafıza katmanı ve çoklu yapay zeka orkestrasyonu."
+    />
+    <meta property="og:locale" content="tr_TR" />
     <style>
       :root {
         --bg: #090b0f;
@@ -715,6 +722,7 @@
         tr: {
           pageTitle: "NOUS — Yerel Hafıza ve Çoklu Yapay Zeka Mimarisi",
           pageDescription: "Modeller değişir, NOUS hafızası kalır. Yerel öncelikli, modelden bağımsız hafıza katmanı ve çoklu yapay zeka orkestrasyonu.",
+          ogLocale: "tr_TR",
           navLabel: "Ana menü",
           languageLabel: "Dil seçimi",
           navFeatures: "Özellikler",
@@ -779,6 +787,7 @@
         de: {
           pageTitle: "NOUS — Lokales Gedächtnis und Multi-KI-Architektur",
           pageDescription: "Modelle wechseln, NOUS bleibt. Eine lokal orientierte, modellunabhängige Gedächtnisschicht für die Orchestrierung mehrerer KI-Modelle.",
+          ogLocale: "de_DE",
           navLabel: "Hauptnavigation",
           languageLabel: "Sprachauswahl",
           navFeatures: "Funktionen",
@@ -849,6 +858,9 @@
       const navContainer = document.querySelector(".nav");
       const languageSwitch = document.querySelector(".lang-switch");
       const descriptionMeta = document.querySelector('meta[name="description"]');
+      const ogTitleMeta = document.querySelector('meta[property="og:title"]');
+      const ogDescriptionMeta = document.querySelector('meta[property="og:description"]');
+      const ogLocaleMeta = document.querySelector('meta[property="og:locale"]');
 
       function setMenuOpen(isOpen) {
         menuToggle.setAttribute("aria-expanded", String(isOpen));
@@ -862,6 +874,9 @@
         document.documentElement.lang = lang;
         document.title = dict.pageTitle;
         descriptionMeta.setAttribute("content", dict.pageDescription);
+        ogTitleMeta.setAttribute("content", dict.pageTitle);
+        ogDescriptionMeta.setAttribute("content", dict.pageDescription);
+        ogLocaleMeta.setAttribute("content", dict.ogLocale);
         nav.setAttribute("aria-label", dict.navLabel);
         languageSwitch.setAttribute("aria-label", dict.languageLabel);
         nodes.forEach((el) => {
