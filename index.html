@@ -30,6 +30,7 @@
         scroll-behavior: smooth;
       }
 
+      main[id],
       section[id] {
         scroll-margin-top: 84px;
       }
@@ -158,7 +159,9 @@
         font-size: clamp(2.3rem, 5vw, 4rem);
         line-height: 1.08;
         letter-spacing: -0.03em;
-        max-width: 18ch;
+        max-width: 24ch;
+        overflow-wrap: anywhere;
+        hyphens: auto;
       }
 
       .lead {
@@ -252,33 +255,6 @@
         font-size: 0.94rem;
       }
 
-      .step-num {
-        font-family: "JetBrains Mono", monospace;
-        font-size: 0.8rem;
-        color: var(--accent);
-        margin-bottom: 12px;
-        display: block;
-      }
-
-      .deploy-box {
-        display: grid;
-        grid-template-columns: 1.2fr 1fr;
-        gap: 24px;
-        align-items: start;
-      }
-
-      pre {
-        margin: 0;
-        padding: 20px;
-        border-radius: var(--radius);
-        background: var(--bg-elev);
-        border: 1px solid var(--border);
-        overflow-x: auto;
-        font-family: "JetBrains Mono", monospace;
-        font-size: 0.84rem;
-        color: #cfe0ff;
-      }
-
       .localized-inline,
       .localized-block {
         display: none;
@@ -296,21 +272,43 @@
 
       .experience-layout {
         display: grid;
-        grid-template-columns: 1.2fr 0.8fr;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
         gap: 36px;
         align-items: start;
+      }
+
+      .experience-layout h2 {
+        margin: 0 0 10px;
+        font-size: clamp(1.5rem, 3vw, 2.1rem);
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+      }
+
+      .experience-layout .lead {
+        margin: 0;
       }
 
       .experience-points {
         margin: 0;
         padding: 0;
         list-style: none;
-        border-top: 1px solid var(--border);
+        overflow-wrap: anywhere;
+        background: var(--bg-elev);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
       }
 
       .experience-points li {
-        padding: 16px 0;
-        border-bottom: 1px solid var(--border);
+        padding: 16px clamp(16px, 3vw, 24px);
+      }
+
+      .experience-points li + li {
+        border-top: 1px solid var(--border);
+      }
+
+      .experience-points li:last-child {
+        box-shadow: inset 3px 0 var(--accent-2);
+        border-radius: 0 0 var(--radius) var(--radius);
       }
 
       .experience-points strong {
@@ -318,38 +316,56 @@
         margin-bottom: 4px;
       }
 
-      .experience-points span {
+      .experience-points strong span {
+        color: var(--text);
+        font-size: 0.9rem;
+      }
+
+      .experience-points li:last-child strong span {
+        color: var(--accent-2);
+      }
+
+      .experience-points .localized-block {
         color: var(--muted);
         font-size: 0.94rem;
       }
 
-      .faq-list {
+      .model-replies {
         display: grid;
-        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+        gap: 8px;
+        margin: 8px 0 0;
       }
 
-      .faq-list summary {
-        cursor: pointer;
+      .model-replies > div {
+        padding: 10px 12px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+      }
+
+      .model-replies dt {
+        color: var(--text);
+        font-size: 0.85rem;
         font-weight: 600;
       }
 
-      .faq-list p {
-        margin: 14px 0 0;
+      .model-replies dd {
+        margin: 4px 0 0;
+      }
+
+      #privacy {
+        padding: 28px 0;
+      }
+
+      #privacy p {
+        margin: 0;
+        max-width: 62ch;
         color: var(--muted);
       }
 
-      footer {
-        border-top: 1px solid var(--border);
-        padding: 36px 0;
-        color: var(--muted);
-        font-size: 0.88rem;
-      }
-
-      .footer-inner {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        gap: 12px;
+      #privacy strong {
+        color: var(--text);
       }
 
       .menu-toggle {
@@ -380,17 +396,46 @@
       }
 
       @media (max-width: 640px) {
+        .nav {
+          gap: 8px;
+        }
+
+        .menu-toggle {
+          font-size: 0.875rem;
+        }
+
+        section {
+          padding: 48px 0;
+        }
+
         .hero {
-          padding: 64px 0 48px;
+          padding: 56px 0 40px;
+        }
+
+        .section-head {
+          margin-bottom: 24px;
         }
       }
 
       @media (max-width: 1080px) {
         .grid-3,
-        .grid-4,
-        .deploy-box,
         .experience-layout {
-          grid-template-columns: 1fr;
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .grid-4 {
+          grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+          gap: 12px;
+        }
+
+        .grid-4 .card {
+          padding: clamp(12px, 3.6vw, 24px);
+          overflow-wrap: anywhere;
+          hyphens: auto;
+        }
+
+        .experience-layout {
+          gap: 24px;
         }
 
         .nav {
@@ -408,8 +453,10 @@
         .nav.nav-open nav {
           position: absolute;
           top: 100%;
-          left: -24px;
-          right: -24px;
+          left: 0;
+          right: 0;
+          max-height: calc(100dvh - 68px);
+          overflow-y: auto;
           display: flex;
           flex-direction: column;
           align-items: stretch;
@@ -420,7 +467,10 @@
         }
 
         nav a {
-          padding: 10px 0;
+          display: flex;
+          align-items: center;
+          min-height: 44px;
+          padding: 8px 0;
         }
       }
     </style>
@@ -434,11 +484,9 @@
         </a>
         <nav id="primary-nav" aria-label="Ana menü">
           <a href="#features" data-i18n="navFeatures">Özellikler</a>
-          <a href="#experience"><span class="localized-inline" lang="tr">Uygulama</span><span class="localized-inline" lang="de">Einblick</span></a>
-          <a href="#workflow" data-i18n="navWorkflow">İş Akışı</a>
-          <a href="#architecture" data-i18n="navArchitecture">Mimari</a>
-          <a href="#privacy" data-i18n="navPrivacy">Veri ve Kontrol</a>
-          <a href="#faq" data-i18n="navFaq">Sık Sorulanlar</a>
+          <a href="#experience"><span class="localized-inline" lang="tr">Örnek</span><span class="localized-inline" lang="de">Beispiel</span></a>
+          <a href="#architecture" data-i18n="navArchitecture">İş Akışı</a>
+          <a href="#privacy" data-i18n="navPrivacy">Veri İşleme</a>
         </nav>
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-i18n="menuOpen">Menü</button>
         <div class="lang-switch" role="group" aria-label="Dil seçimi">
@@ -451,15 +499,14 @@
     <main id="top">
       <section class="hero" style="border-top: 0;">
         <div class="wrap">
-          <div class="eyebrow" data-i18n="eyebrow">YEREL HAFIZA VE ÇOKLU YAPAY ZEKA</div>
-          <h1 data-i18n="heroTitle">Modeller değişir, NOUS hafızası kalır.</h1>
+          <div class="eyebrow" data-i18n="eyebrow">MAC İÇİN NOUS</div>
+          <h1 data-i18n="heroTitle">Yapay zekâ yanıtlarını karşılaştırın, proje kararlarınızı saklayın.</h1>
           <p class="lead" data-i18n="heroLead">
-            NOUS, bağlamı, kararları ve çalışma geçmişini tek bir sağlayıcıya kilitlenmeden saklayan,
-            çoklu model iş akışlarını ortak bir zeminde buluşturan hafıza mimarisidir.
+            Aynı soruyu tek sohbette birden fazla modele sorun. Kararınızı gerekçesiyle birlikte kaydedin ve sonraki oturumda kaldığınız yerden devam edin.
           </p>
           <div class="actions">
-            <a class="btn btn-primary" href="#features" data-i18n="ctaPrimary">Özellikleri İncele</a>
-            <a class="btn btn-secondary" href="#faq" data-i18n="ctaSecondary">Sık Sorulanlar</a>
+            <a class="btn btn-primary" href="#experience" data-i18n="ctaPrimary">Örnek bir sohbeti inceleyin</a>
+            <a class="btn btn-secondary" href="#architecture" data-i18n="ctaSecondary">Nasıl çalışır?</a>
           </div>
         </div>
       </section>
@@ -468,27 +515,24 @@
         <div class="wrap">
           <div class="section-head">
             <h2 data-i18n="featuresTitle">Temel Özellikler</h2>
-            <p data-i18n="featuresLead">
-              Tek bir modele bağlı kalmadan uzun vadeli mühendislik ve operasyon sürekliliği sağlar.
-            </p>
           </div>
           <div class="grid-3">
             <article class="card">
-              <h3 data-i18n="f1Title">Modelden Bağımsız</h3>
+              <h3 data-i18n="f1Title">Ortak proje bağlamı</h3>
               <p data-i18n="f1Body">
-                Farklı yapay zeka modelleri aynı karar ve arşiv katmanında buluşur.
+                Model değiştirseniz de aynı proje notları ve kararlarla çalışın.
               </p>
             </article>
             <article class="card">
-              <h3 data-i18n="f2Title">Yerel Öncelikli</h3>
+              <h3 data-i18n="f2Title">Yerel proje hafızası</h3>
               <p data-i18n="f2Body">
-                Kritik proje bağlamı ve geçmiş kayıtları kullanıcının kontrolünde kalır.
+                Proje notlarınızı ve karar geçmişinizi Mac’inizde saklayın.
               </p>
             </article>
             <article class="card">
-              <h3 data-i18n="f3Title">Denetlenebilir Akış</h3>
+              <h3 data-i18n="f3Title">Karar geçmişi</h3>
               <p data-i18n="f3Body">
-                Küçük, izlenebilir değişiklikler ve ortak hafıza bağlantılarıyla ilerler.
+                Önceki bir kararı gözden geçirirken hangi seçeneği neden seçtiğinizi görün.
               </p>
             </article>
           </div>
@@ -498,33 +542,44 @@
       <section id="experience">
         <div class="wrap experience-layout">
           <div>
-            <div class="eyebrow">
-              <span class="localized-inline" lang="tr">NOUS’a yakından bakış</span>
-              <span class="localized-inline" lang="de">NOUS im Überblick</span>
-            </div>
             <h2>
-              <span class="localized-block" lang="tr">Tek grup sohbeti, ortak çalışma hafızası.</span>
-              <span class="localized-block" lang="de">Ein Gruppenchat, ein gemeinsamer Arbeitskontext.</span>
+              <span class="localized-block" lang="tr">Bir sohbetten proje kararına</span>
+              <span class="localized-block" lang="de">Vom Chat zur Projektentscheidung</span>
             </h2>
             <p class="lead">
-              <span class="localized-block" lang="tr">NOUS; Mac uygulamasında birden fazla modeli aynı sohbet akışında buluşturur ve proje hafızasını bu çalışmanın ortak zemini olarak kullanır.</span>
-              <span class="localized-block" lang="de">NOUS bringt mehrere Modelle in der Mac-App in einem gemeinsamen Chat zusammen und nutzt das Projektgedächtnis als gemeinsame Grundlage.</span>
+              <span class="localized-block" lang="tr">İki modelin önerisinden bir rezervasyon formu kararı nasıl çıkar?</span>
+              <span class="localized-block" lang="de">Wie wird aus zwei Modellvorschlägen eine Entscheidung für ein Buchungsformular?</span>
             </p>
           </div>
           <ul class="experience-points">
             <li>
-              <strong><span class="localized-inline" lang="tr">Birlikte çalışan modeller</span><span class="localized-inline" lang="de">Modelle im gemeinsamen Chat</span></strong>
-              <span>Sol · Astra · Terra · Oto · Opus · Sonnet · Copilot · Gemini</span>
+              <strong><span class="localized-inline" lang="tr">Örnek soru</span><span class="localized-inline" lang="de">Beispielfrage</span></strong>
+              <span class="localized-block" lang="tr">İlk rezervasyon formunda hangi bilgileri isteyelim?</span>
+              <span class="localized-block" lang="de">Welche Angaben brauchen wir im ersten Buchungsformular?</span>
             </li>
             <li>
-              <strong><span class="localized-inline" lang="tr">Ortak hafıza</span><span class="localized-inline" lang="de">Gemeinsames Gedächtnis</span></strong>
-              <span class="localized-inline" lang="tr">Konuşmalar ve proje bilgisi için süreklilik sağlayan ortak katman.</span>
-              <span class="localized-inline" lang="de">Eine gemeinsame Ebene für Kontinuität bei Gesprächen und Projektwissen.</span>
+              <strong><span class="localized-inline" lang="tr">Örnek model yanıtları</span><span class="localized-inline" lang="de">Beispielantworten der Modelle</span></strong>
+              <dl class="model-replies">
+                <div>
+                  <dt>Model A</dt>
+                  <dd>
+                    <span class="localized-block" lang="tr">Rezervasyon için tarih ve e-posta adresini zorunlu tutun.</span>
+                    <span class="localized-block" lang="de">Machen Sie Datum und E-Mail-Adresse zu Pflichtfeldern.</span>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Model B</dt>
+                  <dd>
+                    <span class="localized-block" lang="tr">Tarih ve e-postaya ek olarak özel talepler için isteğe bağlı bir alan açın.</span>
+                    <span class="localized-block" lang="de">Ergänzen Sie Datum und E-Mail-Adresse um ein freiwilliges Feld für besondere Wünsche.</span>
+                  </dd>
+                </div>
+              </dl>
             </li>
             <li>
-              <strong><span class="localized-inline" lang="tr">Mac uygulaması</span><span class="localized-inline" lang="de">Mac-App</span></strong>
-              <span class="localized-inline" lang="tr">NOUS’un güncel ana yolu yerel Mac uygulamasıdır.</span>
-              <span class="localized-inline" lang="de">Der aktuelle Hauptweg von NOUS ist die native Mac-App.</span>
+              <strong><span class="localized-inline" lang="tr">Kaydedilen karar</span><span class="localized-inline" lang="de">Gespeicherte Entscheidung</span></strong>
+              <span class="localized-block" lang="tr">Formu kısa tutmak için yalnızca tarih ve e-posta zorunlu. Özel talepler alanı isteğe bağlı.</span>
+              <span class="localized-block" lang="de">Damit das Formular kurz bleibt, sind nur Datum und E-Mail-Adresse Pflicht. Das Feld für besondere Wünsche bleibt freiwillig.</span>
             </li>
           </ul>
         </div>
@@ -533,120 +588,34 @@
       <section id="architecture">
         <div class="wrap">
           <div class="section-head">
-            <h2 data-i18n="archTitle">Çalışma Katmanları</h2>
-            <p data-i18n="archLead">
-              Her oturum temiz bir kayıt, bağlama, orkestrasyon ve süreklilik hattından geçer.
-            </p>
-          </div>
-          <div class="grid-4">
-            <article class="card">
-              <span class="step-num">01</span>
-              <h3 data-i18n="s1Title">Kayıt</h3>
-              <p data-i18n="s1Body">Karar, hata ve prosedür notları.</p>
-            </article>
-            <article class="card">
-              <span class="step-num">02</span>
-              <h3 data-i18n="s2Title">Bağlama</h3>
-              <p data-i18n="s2Body">İlişkili arşiv ve proje bağlantısı.</p>
-            </article>
-            <article class="card">
-              <span class="step-num">03</span>
-              <h3 data-i18n="s3Title">Orkestrasyon</h3>
-              <p data-i18n="s3Body">Çoklu model ve araç entegrasyonu.</p>
-            </article>
-            <article class="card">
-              <span class="step-num">04</span>
-              <h3 data-i18n="s4Title">Süreklilik</h3>
-              <p data-i18n="s4Body">Oturumlar arası tutarlı bağlam.</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section id="workflow">
-        <div class="wrap">
-          <div class="section-head">
-            <h2 data-i18n="workflowTitle">Bağlamdan sürekliliğe</h2>
-            <p data-i18n="workflowLead">
-              NOUS yaklaşımı, proje bilgisini oturumlar ve araçlar arasında düzenli biçimde taşımaya odaklanır.
-            </p>
+            <h2 data-i18n="archTitle">Bir proje NOUS’ta nasıl ilerler?</h2>
           </div>
           <div class="grid-3">
             <article class="card">
-              <span class="step-num">01</span>
-              <h3 data-i18n="w1Title">Önemliyi kaydet</h3>
-              <p data-i18n="w1Body">Kararları, öğrenilenleri ve tekrar kullanılacak proje bilgisini belirgin hale getir.</p>
+              <h3 data-i18n="s2Title">İlgili notları bulun</h3>
+              <p data-i18n="s2Body">Yeni bir işe başlarken geçmiş kararları ve ilgili proje kayıtlarını açın.</p>
             </article>
             <article class="card">
-              <span class="step-num">02</span>
-              <h3 data-i18n="w2Title">İlgili bağlamı getir</h3>
-              <p data-i18n="w2Body">Yeni bir iş başlarken geçmişteki ilgili notları ve bağlantıları kullan.</p>
+              <h3 data-i18n="s3Title">Yanıtları karşılaştırın</h3>
+              <p data-i18n="s3Body">Aynı proje bağlamıyla farklı modellerden görüş alın.</p>
             </article>
             <article class="card">
-              <span class="step-num">03</span>
-              <h3 data-i18n="w3Title">Modeller arasında sürdür</h3>
-              <p data-i18n="w3Body">Çalışma bağlamını tek bir model oturumuna bağımlı bırakmadan devam ettir.</p>
+              <h3 data-i18n="s1Title">Kararı kaydedin</h3>
+              <p data-i18n="s1Body">Sonraki oturumda kullanmak için kararınızı gerekçesiyle birlikte kaydedin.</p>
             </article>
           </div>
         </div>
       </section>
 
-      <section id="privacy">
+      <section id="privacy" aria-labelledby="privacy-label">
         <div class="wrap">
-          <div class="section-head">
-            <h2 data-i18n="privacyTitle">Kontrol sizde kalsın</h2>
-            <p data-i18n="privacyLead">
-              Yerel öncelikli ve sağlayıcıdan bağımsız yaklaşım; proje hafızasının nasıl yönetileceğini düşünmenin temelidir.
-            </p>
-          </div>
-          <div class="grid-3">
-            <article class="card">
-              <h3 data-i18n="p1Title">Yerel öncelik</h3>
-              <p data-i18n="p1Body">Hassas bağlam için kullanılan depolama ve araçların nerede çalıştığını değerlendirin.</p>
-            </article>
-            <article class="card">
-              <h3 data-i18n="p2Title">Sağlayıcı seçimi</h3>
-              <p data-i18n="p2Body">NOUS'un hafıza yaklaşımını kullandığınız model ve servislerden ayrı düşünün.</p>
-            </article>
-            <article class="card">
-              <h3 data-i18n="p3Title">Açık sınırlar</h3>
-              <p data-i18n="p3Body">Verinin hangi entegrasyonla işlendiğini ve ilgili servisin politikasını ayrıca kontrol edin.</p>
-            </article>
-          </div>
+          <p>
+            <strong id="privacy-label" data-i18n="privacyTitle">Veri işleme.</strong>
+            <span data-i18n="privacyLead">Verilerinizin nerede saklandığı ve işlendiği, depolama ayarlarınıza ve model sağlayıcılarınıza bağlıdır.</span>
+          </p>
         </div>
       </section>
-
-      <section id="faq">
-        <div class="wrap">
-          <div class="section-head">
-            <h2 data-i18n="faqTitle">Sık sorulanlar</h2>
-            <p data-i18n="faqLead">NOUS'un rolüne ve çalışma biçimine dair kısa yanıtlar.</p>
-          </div>
-          <div class="faq-list">
-            <details class="card">
-              <summary data-i18n="q1">NOUS bir yapay zeka modeli mi?</summary>
-              <p data-i18n="a1">Hayır. NOUS; modeller arasında proje bağlamı, kararlar ve çalışma geçmişi için süreklilik sağlamayı amaçlayan bir hafıza ve orkestrasyon yaklaşımıdır.</p>
-            </details>
-            <details class="card">
-              <summary data-i18n="q2">NOUS belirli bir sağlayıcıya bağlı mı?</summary>
-              <p data-i18n="a2">Temel hedef sağlayıcıdan bağımsız çalışmaktır. Kullanılabilir modeller ve entegrasyonlar kurulumunuza bağlıdır.</p>
-            </details>
-            <details class="card">
-              <summary data-i18n="q3">Proje verilerim nerede saklanır?</summary>
-              <p data-i18n="a3">Bu, kullandığınız NOUS kurulumuna ve bağlı araçlara göre değişir. Yerel depolama, model ve servis ayarlarınızı ayrıca inceleyin.</p>
-            </details>
-          </div>
-        </div>
-      </section>
-
     </main>
-
-    <footer>
-      <div class="wrap footer-inner">
-        <span>NOUS</span>
-        <span data-i18n="footerNote">Türkçe ve Almanca destekli statik tanıtım sayfası</span>
-      </div>
-    </footer>
 
     <script>
       const translations = {
@@ -656,63 +625,32 @@
           navLabel: "Ana menü",
           languageLabel: "Dil seçimi",
           navFeatures: "Özellikler",
-          navWorkflow: "İş Akışı",
-          navArchitecture: "Mimari",
-          navPrivacy: "Veri ve Kontrol",
-          navFaq: "Sık Sorulanlar",
+          navArchitecture: "İş Akışı",
+          navPrivacy: "Veri İşleme",
           menuOpen: "Menü",
           menuClose: "Menüyü kapat",
-          workflowTitle: "Bağlamdan sürekliliğe",
-          workflowLead: "NOUS yaklaşımı, proje bilgisini oturumlar ve araçlar arasında düzenli biçimde taşımaya odaklanır.",
-          w1Title: "Önemliyi kaydet",
-          w1Body: "Kararları, öğrenilenleri ve tekrar kullanılacak proje bilgisini belirgin hale getir.",
-          w2Title: "İlgili bağlamı getir",
-          w2Body: "Yeni bir iş başlarken geçmişteki ilgili notları ve bağlantıları kullan.",
-          w3Title: "Modeller arasında sürdür",
-          w3Body: "Çalışma bağlamını tek bir model oturumuna bağımlı bırakmadan devam ettir.",
-          privacyTitle: "Kontrol sizde kalsın",
-          privacyLead: "Yerel öncelikli ve sağlayıcıdan bağımsız yaklaşım; proje hafızasının nasıl yönetileceğini düşünmenin temelidir.",
-          p1Title: "Yerel öncelik",
-          p1Body: "Hassas bağlam için kullanılan depolama ve araçların nerede çalıştığını değerlendirin.",
-          p2Title: "Sağlayıcı seçimi",
-          p2Body: "NOUS'un hafıza yaklaşımını kullandığınız model ve servislerden ayrı düşünün.",
-          p3Title: "Açık sınırlar",
-          p3Body: "Verinin hangi entegrasyonla işlendiğini ve ilgili servisin politikasını ayrıca kontrol edin.",
-          faqTitle: "Sık sorulanlar",
-          faqLead: "NOUS'un rolüne ve çalışma biçimine dair kısa yanıtlar.",
-          q1: "NOUS bir yapay zeka modeli mi?",
-          a1: "Hayır. NOUS; modeller arasında proje bağlamı, kararlar ve çalışma geçmişi için süreklilik sağlamayı amaçlayan bir hafıza ve orkestrasyon yaklaşımıdır.",
-          q2: "NOUS belirli bir sağlayıcıya bağlı mı?",
-          a2: "Temel hedef sağlayıcıdan bağımsız çalışmaktır. Kullanılabilir modeller ve entegrasyonlar kurulumunuza bağlıdır.",
-          q3: "Proje verilerim nerede saklanır?",
-          a3: "Bu, kullandığınız NOUS kurulumuna ve bağlı araçlara göre değişir. Yerel depolama, model ve servis ayarlarınızı ayrıca inceleyin.",
-          eyebrow: "YEREL HAFIZA VE ÇOKLU YAPAY ZEKA",
-          heroTitle: "Modeller değişir, NOUS hafızası kalır.",
+          privacyTitle: "Veri işleme.",
+          privacyLead: "Verilerinizin nerede saklandığı ve işlendiği, depolama ayarlarınıza ve model sağlayıcılarınıza bağlıdır.",
+          eyebrow: "MAC İÇİN NOUS",
+          heroTitle: "Yapay zekâ yanıtlarını karşılaştırın, proje kararlarınızı saklayın.",
           heroLead:
-            "NOUS, bağlamı, kararları ve çalışma geçmişini tek bir sağlayıcıya kilitlenmeden saklayan, çoklu model iş akışlarını ortak bir zeminde buluşturan hafıza mimarisidir.",
-          ctaPrimary: "Özellikleri İncele",
-          ctaSecondary: "Sık Sorulanlar",
+            "Aynı soruyu tek sohbette birden fazla modele sorun. Kararınızı gerekçesiyle birlikte kaydedin ve sonraki oturumda kaldığınız yerden devam edin.",
+          ctaPrimary: "Örnek bir sohbeti inceleyin",
+          ctaSecondary: "Nasıl çalışır?",
           featuresTitle: "Temel Özellikler",
-          featuresLead:
-            "Tek bir modele bağlı kalmadan uzun vadeli mühendislik ve operasyon sürekliliği sağlar.",
-          f1Title: "Modelden Bağımsız",
-          f1Body: "Farklı yapay zeka modelleri aynı karar ve arşiv katmanında buluşur.",
-          f2Title: "Yerel Öncelikli",
-          f2Body: "Kritik proje bağlamı ve geçmiş kayıtları kullanıcının kontrolünde kalır.",
-          f3Title: "Denetlenebilir Akış",
-          f3Body: "Küçük, izlenebilir değişiklikler ve ortak hafıza bağlantılarıyla ilerler.",
-          archTitle: "Çalışma Katmanları",
-          archLead:
-            "Her oturum temiz bir kayıt, bağlama, orkestrasyon ve süreklilik hattından geçer.",
-          s1Title: "Kayıt",
-          s1Body: "Karar, hata ve prosedür notları.",
-          s2Title: "Bağlama",
-          s2Body: "İlişkili arşiv ve proje bağlantısı.",
-          s3Title: "Orkestrasyon",
-          s3Body: "Çoklu model ve araç entegrasyonu.",
-          s4Title: "Süreklilik",
-          s4Body: "Oturumlar arası tutarlı bağlam.",
-          footerNote: "Türkçe ve Almanca destekli statik tanıtım sayfası"
+          f1Title: "Ortak proje bağlamı",
+          f1Body: "Model değiştirseniz de aynı proje notları ve kararlarla çalışın.",
+          f2Title: "Yerel proje hafızası",
+          f2Body: "Proje notlarınızı ve karar geçmişinizi Mac’inizde saklayın.",
+          f3Title: "Karar geçmişi",
+          f3Body: "Önceki bir kararı gözden geçirirken hangi seçeneği neden seçtiğinizi görün.",
+          archTitle: "Bir proje NOUS’ta nasıl ilerler?",
+          s1Title: "Kararı kaydedin",
+          s1Body: "Sonraki oturumda kullanmak için kararınızı gerekçesiyle birlikte kaydedin.",
+          s2Title: "İlgili notları bulun",
+          s2Body: "Yeni bir işe başlarken geçmiş kararları ve ilgili proje kayıtlarını açın.",
+          s3Title: "Yanıtları karşılaştırın",
+          s3Body: "Aynı proje bağlamıyla farklı modellerden görüş alın."
         },
         de: {
           pageTitle: "NOUS — Lokales Gedächtnis und Multi-KI-Architektur",
@@ -720,63 +658,32 @@
           navLabel: "Hauptnavigation",
           languageLabel: "Sprachauswahl",
           navFeatures: "Funktionen",
-          navWorkflow: "Ablauf",
-          navArchitecture: "Architektur",
-          navPrivacy: "Daten & Kontrolle",
-          navFaq: "FAQ",
+          navArchitecture: "Ablauf",
+          navPrivacy: "Datenverarbeitung",
           menuOpen: "Menü",
           menuClose: "Menü schließen",
-          workflowTitle: "Vom Kontext zur Kontinuität",
-          workflowLead: "NOUS konzentriert sich darauf, Projektwissen strukturiert über Sitzungen und Tools hinweg verfügbar zu halten.",
-          w1Title: "Wichtiges festhalten",
-          w1Body: "Entscheidungen, Erkenntnisse und wiederverwendbares Projektwissen sichtbar machen.",
-          w2Title: "Relevanten Kontext abrufen",
-          w2Body: "Bei neuen Aufgaben passende frühere Notizen und Verknüpfungen nutzen.",
-          w3Title: "Modellübergreifend fortfahren",
-          w3Body: "Den Arbeitskontext fortführen, ohne ihn an eine einzelne Modellsitzung zu binden.",
-          privacyTitle: "Die Kontrolle behalten",
-          privacyLead: "Lokal orientiertes und anbieterunabhängiges Denken bildet die Grundlage für den bewussten Umgang mit Projekterinnerungen.",
-          p1Title: "Lokal zuerst",
-          p1Body: "Prüfen Sie, wo der Speicher und die Tools für sensible Kontexte ausgeführt werden.",
-          p2Title: "Anbieterwahl",
-          p2Body: "Betrachten Sie den NOUS-Speicheransatz getrennt von den verwendeten Modellen und Diensten.",
-          p3Title: "Klare Grenzen",
-          p3Body: "Prüfen Sie, über welche Integration Daten verarbeitet werden und welche Richtlinien für den Dienst gelten.",
-          faqTitle: "Häufige Fragen",
-          faqLead: "Kurze Antworten zur Rolle und Funktionsweise von NOUS.",
-          q1: "Ist NOUS ein KI-Modell?",
-          a1: "Nein. NOUS ist ein Speicher- und Orchestrierungsansatz, der Kontinuität für Projektkontext, Entscheidungen und Arbeitsverlauf über Modelle hinweg ermöglichen soll.",
-          q2: "Ist NOUS an einen bestimmten Anbieter gebunden?",
-          a2: "Das grundlegende Ziel ist Anbieterunabhängigkeit. Verfügbare Modelle und Integrationen hängen von Ihrer Einrichtung ab.",
-          q3: "Wo werden meine Projektdaten gespeichert?",
-          a3: "Das hängt von Ihrer NOUS-Installation und den verbundenen Tools ab. Prüfen Sie die Einstellungen für lokalen Speicher, Modelle und Dienste separat.",
-          eyebrow: "LOKALER SPEICHER UND MULTI-KI",
-          heroTitle: "Modelle wechseln, NOUS bleibt.",
+          privacyTitle: "Datenverarbeitung.",
+          privacyLead: "Wo Ihre Daten gespeichert und verarbeitet werden, hängt von Ihren Speichereinstellungen und Modellanbietern ab.",
+          eyebrow: "NOUS FÜR DEN MAC",
+          heroTitle: "KI-Antworten vergleichen und Projektentscheidungen festhalten.",
           heroLead:
-            "NOUS ist eine Speicherarchitektur, die Kontext, Entscheidungen und Verlauf ohne Anbieterbindung sichert und Multi-Modell-Workflows auf einer gemeinsamen Basis vereint.",
-          ctaPrimary: "Funktionen ansehen",
-          ctaSecondary: "Häufige Fragen",
+            "Stellen Sie mehreren Modellen in einem Chat dieselbe Frage. Speichern Sie Ihre Entscheidung mit Begründung und setzen Sie Ihre Arbeit in der nächsten Sitzung fort.",
+          ctaPrimary: "Beispielchat ansehen",
+          ctaSecondary: "Wie funktioniert NOUS?",
           featuresTitle: "Kernfunktionen",
-          featuresLead:
-            "Sorgt für langfristige Kontinuität in Engineering und Betrieb ohne Abhängigkeit von einem Modell.",
-          f1Title: "Modellunabhängig",
-          f1Body: "Verschiedene KI-Modelle teilen dieselbe Entscheidungs- und Archivschicht.",
-          f2Title: "Lokal zuerst",
-          f2Body: "Kritischer Projektkontext und Verlauf bleiben unter Kontrolle des Nutzers.",
-          f3Title: "Nachvollziehbarer Fluss",
-          f3Body: "Fortschritt durch kleine, prüfbare Änderungen und verknüpftes Gedächtnis.",
-          archTitle: "Arbeitsebenen",
-          archLead:
-            "Jede Sitzung durchläuft Erfassung, Kontextualisierung, Orchestrierung und Kontinuität.",
-          s1Title: "Erfassung",
-          s1Body: "Entscheidungs-, Fehler- und Ablaufnotizen.",
-          s2Title: "Kontext",
-          s2Body: "Verknüpftes Archiv und Projektbezug.",
-          s3Title: "Orchestrierung",
-          s3Body: "Multi-Modell- und Tool-Integration.",
-          s4Title: "Kontinuität",
-          s4Body: "Konsistenter Kontext über Sitzungen hinweg.",
-          footerNote: "Statische Landingpage mit Deutsch- und Türkisch-Umschalter"
+          f1Title: "Gemeinsamer Projektkontext",
+          f1Body: "Arbeiten Sie auch nach einem Modellwechsel mit denselben Projektnotizen und Entscheidungen weiter.",
+          f2Title: "Lokales Projektgedächtnis",
+          f2Body: "Speichern Sie Projektnotizen und frühere Entscheidungen auf Ihrem Mac.",
+          f3Title: "Nachvollziehbare Entscheidungen",
+          f3Body: "Sehen Sie bei früheren Entscheidungen nach, welche Option Sie gewählt haben und warum.",
+          archTitle: "Wie läuft ein Projekt in NOUS ab?",
+          s1Title: "Entscheidung festhalten",
+          s1Body: "Speichern Sie Ihre Entscheidung mit Begründung für die nächste Sitzung.",
+          s2Title: "Relevante Notizen finden",
+          s2Body: "Rufen Sie für neue Aufgaben frühere Entscheidungen und passende Projektnotizen ab.",
+          s3Title: "Antworten vergleichen",
+          s3Body: "Holen Sie mit demselben Projektkontext Einschätzungen mehrerer Modelle ein."
         }
       };
 
