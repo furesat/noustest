@@ -1002,7 +1002,8 @@
 
     <script>
       // Living background: eight models circle one shared memory. Inside the hole it looks like
-      // living tissue: nerve cells, a strand of DNA and the current that jumps between them. Without WebGL the plain page stays.
+      // living tissue: nerve cells, the current that jumps between them, and a
+      // double helix of one human strand (A, C, G, T) and one digital strand (the same letters as bits). Without WebGL the plain page stays.
       (() => {
         "use strict";
         const sky = document.getElementById("cosmos");
@@ -1210,7 +1211,7 @@
           void main() {
             vec3 p = a_pos, d = a_dir;
             int id = int(a_who.x + .5);
-            if (a_who.x > 18.5) {
+            if (a_who.x > 17.5) {
               // The DNA turns around its own axis, then lies across the tissue.
               float w = u_now * .32, c = cos(w), s = sin(w);
               p.xz = mat2(c, s, -s, c) * p.xz;
@@ -1227,7 +1228,7 @@
             float near = 3.4 / (3.4 - p.z * .8), grow = u_span.z * near;
             vec2 at = vec2(p.x, -p.y) * u_span.xy * near;
             // How far this branch has grown: it starts at the body and is thinnest at its tip.
-            float young = u_rest[id].w - (a_who.x > 18.5 ? abs(a_form.w - 1.35) : a_form.w);
+            float young = u_rest[id].w - (a_who.x > 17.5 ? abs(a_form.w - 1.35) : a_form.w);
             float ripe = smoothstep(0., .32, young);
             // Out of focus means wider and fainter, as under a microscope.
             float soft = abs(p.z - .22);
@@ -1268,6 +1269,7 @@
           }
           void main() {
             float body, act = v_act;
+            bool digital = v_id > 17.5 && v_id < 18.5;
             vec3 rest = v_rest;
             if (v_kind < .5) {
               float x = abs(v_uv.x);
@@ -1275,6 +1277,12 @@
               // A membrane: filled, a little brighter at the rim, grainy inside.
               body = mix(tube * (.62 + .5 * smoothstep(.35, .85, x)), (1. - x * x) * (1. - x * x), v_blur);
               body *= mix(.55 + .75 * noise(vec2(v_path * 46. + v_id * 9., v_uv.x * 1.6)), 1., v_blur);
+              // The digital strand is made of separate, even pieces.
+              if (digital) body = (1. - smoothstep(.55, .95, x)) * (.3 + .8 * smoothstep(.12, .2, abs(fract(v_path * 26.) - .5) * 2.));
+            } else if (digital) {
+              vec2 q = abs(v_uv);
+              float box = max(q.x, q.y);
+              body = (1. - smoothstep(.40, .52, box)) * 1.25 + exp(-box * 3.5) * (1. - smoothstep(.7, 1., box)) * .6;
             } else if (v_kind < 1.5) {
               vec2 q = v_uv;
               float r = length(q) * (.94 + .34 * noise(q * 1.7 + v_id * 5.3));
@@ -1392,7 +1400,10 @@
         const wait = (delay, run) => later.push({ at: time + delay, run });
 
         // ---- growing the tissue ----
-        const DNA = 19;
+        const DNA = 19, BITS = 18, turns = 5.2, long = 2.7, pairs = 54, gap = 2.45;
+        const letters = Array.from({ length: pairs }, () => "ACGT"[Math.floor(Math.random() * 4)]);
+        const bits = { A: "00", C: "01", G: "10", T: "11" };
+        const helix = (u, shift) => [Math.cos(u * turns * 6.283 + shift) * 0.105, (u - 0.5) * long, Math.sin(u * turns * 6.283 + shift) * 0.105];
         const cellData = { rest: new Float32Array(80), fire: new Float32Array(80), turn: new Float32Array(4) };
         const norm = (v) => {
           const l = Math.hypot(...v) || 1;
@@ -1496,19 +1507,23 @@
             spot([cell.x, cell.y, cell.z], cell.r * 1.35, 0, i, 1);
             cell.color.forEach((c, k) => (cellData.rest[i * 4 + k] = [0.05, 0.25, 0.38][k] + (c / 255) * [0.13, 0.13, 0.16][k]));
           });
-          // Two backbones and the pairs between them.
-          const turns = 5.2, long = 2.7, steps = small ? 120 : 200, pairs = 54;
-          const helix = (u, shift) => [Math.cos(u * turns * 6.283 + shift) * 0.105, (u - 0.5) * long, Math.sin(u * turns * 6.283 + shift) * 0.105];
-          for (const shift of [0, 2.45]) {
-            tube(Array.from({ length: steps }, (_, i) => ({ p: helix(i / (steps - 1), shift), r: 0.0125, path: (i / steps) * long })), DNA);
+          // One human and one digital backbone. Every pair holds the two together.
+          const steps = small ? 160 : 220;
+          for (const [shift, id, r] of [[0, DNA, 0.0135], [gap, BITS, 0.0105]]) {
+            tube(Array.from({ length: steps }, (_, i) => ({ p: helix(i / (steps - 1), shift), r, path: (i / (steps - 1)) * long })), id);
           }
           for (let i = 0; i < pairs; i++) {
-            const u = (i + 0.5) / pairs, a = helix(u, 0), b = helix(u, 2.45);
-            tube([{ p: a, r: 0.0065, path: u * long }, { p: b, r: 0.0065, path: u * long }], DNA);
-            spot(a, 0.021, u * long, DNA, 2);
-            spot(b, 0.021, u * long, DNA, 2);
+            const u = (i + 0.5) / pairs, a = helix(u, 0), b = helix(u, gap), path = u * long;
+            const m = a.map((x, k) => (x + b[k]) / 2);
+            tube([{ p: a, r: 0.007, path }, { p: m, r: 0.007, path }], DNA);
+            tube([{ p: m, r: 0.006, path }, { p: b, r: 0.006, path: path + 0.075 }], BITS);
+            spot(a, 0.021, path, DNA, 2);
+            spot(b, 0.019, path, BITS, 2);
+            spot(m, 0.013, path, DNA, 2);
           }
-          cellData.rest.set([0.34, 0.27, 0.2], DNA * 4);
+          cellData.rest.set([0.46, 0.30, 0.15], DNA * 4);
+          cellData.rest.set([0.08, 0.40, 0.50], BITS * 4);
+          code.fired = -9;
           strand.fired = -9;
           cellCount = index.length;
           upload = () => {
@@ -1520,6 +1535,7 @@
           upload();
         }
         const strand = { fired: -9, light: [0, 0, 0], grown: 0 };
+        const code = { fired: -9, light: [0, 0, 0] };
         let upload = () => {};
 
         function resize() {
@@ -1590,6 +1606,14 @@
         function think(mind) {
           mind.glow = 1;
           fire(anyCell(), mind.color, 1);
+          // The thought runs along the digital strand; the human strand answers in gold.
+          if (time - code.fired < 3) return;
+          code.fired = time;
+          code.light = mind.color.map((c) => c / 255);
+          wait(1.1, () => {
+            strand.fired = time;
+            strand.light = [1, 0.72, 0.34];
+          });
         }
 
         function middle() {
@@ -1645,6 +1669,70 @@
           ctx.globalAlpha = Math.min(1, alpha);
           ctx.drawImage(image, x - r, y - r, r * 2, r * 2);
         }
+        // A point of the helix on the screen; the same turns as in the vertex shader.
+        function onHelix(mid, u, shift) {
+          let [x, y, z] = helix(u, shift);
+          let c = Math.cos(time * 0.32), n = Math.sin(time * 0.32);
+          [x, z] = [c * x - n * z, n * x + c * z];
+          const front = z / 0.105;
+          c = Math.cos(0.62);
+          n = Math.sin(0.62);
+          [x, y] = [c * x - n * y, n * x + c * y];
+          return [...mid.show([x - 0.3, y + 0.12, z + 0.12]), front];
+        }
+        // Letters on the human side, their bits on the digital side, and circuit paths from the bits to the cells.
+        function drawBond(mid, unit) {
+          const ripe = (u) => smooth(0.05, 0.3, strand.grown - Math.abs(u * long - long / 2));
+          if (strand.grown < 0.06) return;
+          const inside = (x, y) => 1 - smooth(0.2, 0.25, Math.hypot(x - mid.x, y - mid.y) / mid.short / mid.zoom);
+          const live = Math.exp(-(time - code.fired) * 0.8);
+          ctx.lineJoin = "round";
+          for (let k = 0; k < 7; k++) {
+            const i = 5 + k * 7, u = (i + 0.5) / pairs, cell = cells[(k * 2 + 1) % cells.length];
+            const [x, y] = onHelix(mid, u, gap);
+            const alpha = ripe(u) * inside(x, y) * inside(cell.sx, cell.sy) * smooth(0.1, 0.5, cell.grown);
+            if (alpha < 0.02) continue;
+            // Straight, then diagonal, then straight: like a track on a circuit board.
+            const dx = cell.sx - x, dy = cell.sy - y, slant = Math.min(Math.abs(dx), Math.abs(dy)), flat = Math.abs(dx) > Math.abs(dy);
+            const ax = flat ? x + (dx - Math.sign(dx) * slant) / 2 : x, ay = flat ? y : y + (dy - Math.sign(dy) * slant) / 2;
+            ctx.strokeStyle = `rgba(110,226,240,${alpha * (0.26 + live * 0.45)})`;
+            ctx.lineWidth = 1.1 * unit;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(ax, ay);
+            ctx.lineTo(ax + Math.sign(dx) * slant, ay + Math.sign(dy) * slant);
+            ctx.lineTo(cell.sx, cell.sy);
+            ctx.stroke();
+            ctx.fillStyle = `rgba(170,244,252,${alpha * (0.5 + live * 0.5)})`;
+            for (const [px, py] of [[ax, ay], [ax + Math.sign(dx) * slant, ay + Math.sign(dy) * slant]]) ctx.fillRect(px - 1.6 * unit, py - 1.6 * unit, 3.2 * unit, 3.2 * unit);
+          }
+          const size = Math.max(6.5, Math.min(14, mid.span[2] * mid.short * 0.052));
+          ctx.font = `600 ${size}px "JetBrains Mono", ui-monospace, Menlo, monospace`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          // Where the helix turns the signs would lie on each other: the front one stays.
+          const signs = [];
+          for (let i = 0; i < pairs; i++) {
+            const u = (i + 0.5) / pairs, show = ripe(u);
+            if (show < 0.02) continue;
+            const a = onHelix(mid, u, 0), b = onHelix(mid, u, gap);
+            const way = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, ox = ((a[0] - b[0]) / way) * size, oy = ((a[1] - b[1]) / way) * size;
+            // Only where the pair is seen from the side is there room to read.
+            const wide = smooth(size * 1.6, size * 3, way) * show;
+            const one = wide * inside(a[0], a[1]) * (0.55 + a[2] * 0.3), two = wide * inside(b[0], b[1]) * (0.55 + b[2] * 0.3);
+            signs.push([a[2], letters[i], a[0] + ox, a[1] + oy, "255,206,132", one], [b[2], bits[letters[i]], b[0] - ox * 1.25, b[1] - oy * 1.25, "132,238,250", two]);
+          }
+          signs.sort((p, q) => q[0] - p[0]);
+          const taken = [];
+          for (const [, sign, x, y, color, alpha] of signs) {
+            if (alpha < 0.05 || taken.some(([tx, ty]) => Math.abs(tx - x) < size * 1.35 && Math.abs(ty - y) < size * 1.1)) continue;
+            taken.push([x, y]);
+            ctx.fillStyle = `rgba(${color},${alpha * (1 - open * 0.3)})`;
+            ctx.fillText(sign, x, y);
+          }
+          ctx.textAlign = "start";
+          ctx.textBaseline = "alphabetic";
+        }
         function drawWeb(mid) {
           ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
           ctx.globalAlpha = 1;
@@ -1653,6 +1741,7 @@
           ctx.globalCompositeOperation = "lighter";
           const unit = Math.max(0.62, mid.short / 900);
 
+          drawBond(mid, unit);
           // The current jumps: a new jagged path in every frame.
           ctx.save();
           ctx.beginPath();
@@ -1731,10 +1820,6 @@
           if (time > nextSpark) {
             const i = anyCell();
             if (i >= 0) fire(i, cells[i].color, 0.5);
-            if (Math.random() < 0.2 && time - strand.fired > 4) {
-              strand.fired = time;
-              strand.light = [0.55, 0.42, 0.24];
-            }
             nextSpark = time + between(0.25, 0.7);
           }
           for (const m of minds) m.glow *= Math.exp(-step * 1.5);
@@ -1790,8 +1875,9 @@
           }
           cells.forEach((c, i) => cellData.fire.set([...c.light, time - c.fired], i * 4));
           cellData.fire.set([...strand.light, (time - strand.fired) * 1.2], DNA * 4);
+          cellData.fire.set([...code.light, (time - code.fired) * 1.2], BITS * 4);
           cells.forEach((c, i) => (cellData.rest[i * 4 + 3] = c.grown));
-          cellData.rest[DNA * 4 + 3] = strand.grown;
+          cellData.rest[DNA * 4 + 3] = cellData.rest[BITS * 4 + 3] = strand.grown;
           gl.uniform4fv(at.rest, cellData.rest);
           gl.uniform3f(at.span, mid.span[0], mid.span[1], mid.span[2]);
           gl.uniform1f(at.rim, 0.272 * mid.zoom);
