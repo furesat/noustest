@@ -70,7 +70,77 @@
         padding: 0 24px;
       }
 
+      .skip-link {
+        position: fixed;
+        top: 8px;
+        left: 8px;
+        z-index: 30;
+        padding: 10px 14px;
+        border-radius: 8px;
+        background: var(--text);
+        color: var(--bg);
+        transform: translateY(-150%);
+      }
+
+      .skip-link:focus {
+        transform: translateY(0);
+      }
+
       header {
+=======
+<<<<<<< ESKI
+  <body>
+    <header>
+=======
+  <body>
+    <a class="skip-link" href="#top" data-i18n="skipToContent">İçeriğe geç</a>
+    <header>
+=======
+<<<<<<< ESKI
+        <div class="lang-switch" role="group" aria-label="Dil seçimi">
+          <button class="lang-btn active" type="button" data-lang="tr">TR</button>
+          <button class="lang-btn" type="button" data-lang="de">DE</button>
+        </div>
+=======
+        <div class="lang-switch" role="group" aria-label="Dil seçimi">
+          <button class="lang-btn active" type="button" data-lang="tr" aria-label="Türkçe">TR</button>
+          <button class="lang-btn" type="button" data-lang="de" aria-label="Deutsch">DE</button>
+        </div>
+=======
+<<<<<<< ESKI
+      <section class="hero" style="border-top: 0;">
+=======
+      <section class="hero" style="border-top: 0;" aria-labelledby="hero-title">
+=======
+<<<<<<< ESKI
+          <h1 data-i18n="heroTitle">Modeller değişir, NOUS hafızası kalır.</h1>
+=======
+          <h1 id="hero-title" data-i18n="heroTitle">Modeller değişir, NOUS hafızası kalır.</h1>
+=======
+<<<<<<< ESKI
+          menuOpen: "Menü",
+          menuClose: "Menüyü kapat",
+=======
+          menuOpen: "Menü",
+          menuClose: "Menüyü kapat",
+          skipToContent: "İçeriğe geç",
+=======
+<<<<<<< ESKI
+          menuOpen: "Menü",
+          menuClose: "Menü schließen",
+=======
+          menuOpen: "Menü",
+          menuClose: "Menü schließen",
+          skipToContent: "Zum Inhalt springen",
+=======
+<<<<<<< ESKI
+        const lang = document.documentElement.lang;
+        menuToggle.textContent = translations[lang][isOpen ? "menuClose" : "menuOpen"];
+=======
+        const lang = document.documentElement.lang;
+        const label = translations[lang][isOpen ? "menuClose" : "menuOpen"];
+        menuToggle.textContent = label;
+        menuToggle.setAttribute("aria-label", label);
         position: sticky;
         top: 0;
         z-index: 20;
@@ -495,6 +565,7 @@
     </style>
   </head>
   <body>
+    <a class="skip-link" href="#top" data-i18n="skipToContent">İçeriğe geç</a>
     <header>
       <div class="wrap nav">
         <a class="brand" href="#top">
@@ -511,18 +582,18 @@
         </nav>
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-i18n="menuOpen">Menü</button>
         <div class="lang-switch" role="group" aria-label="Dil seçimi">
-          <button class="lang-btn active" type="button" data-lang="tr">TR</button>
-          <button class="lang-btn" type="button" data-lang="de">DE</button>
+          <button class="lang-btn active" type="button" data-lang="tr" aria-label="Türkçe" aria-pressed="true">TR</button>
+          <button class="lang-btn" type="button" data-lang="de" aria-label="Deutsch" aria-pressed="false">DE</button>
         </div>
       </div>
     </header>
 
-    <main id="top">
-      <section class="hero" style="border-top: 0;">
+    <main id="top" tabindex="-1">
+      <section class="hero" style="border-top: 0;" aria-labelledby="hero-title">
         <div class="hero-universe" aria-hidden="true" inert></div>
         <div class="wrap">
           <div class="eyebrow" data-i18n="eyebrow">YEREL HAFIZA VE ÇOKLU YAPAY ZEKA</div>
-          <h1 data-i18n="heroTitle">Modeller değişir, NOUS hafızası kalır.</h1>
+          <h1 id="hero-title" data-i18n="heroTitle">Modeller değişir, NOUS hafızası kalır.</h1>
           <p class="lead" data-i18n="heroLead">
             NOUS, bağlamı, kararları ve çalışma geçmişini tek bir sağlayıcıya kilitlenmeden saklayan,
             çoklu model iş akışlarını ortak bir zeminde buluşturan hafıza mimarisidir.
@@ -732,6 +803,7 @@
           navFaq: "Sık Sorulanlar",
           menuOpen: "Menü",
           menuClose: "Menüyü kapat",
+          skipToContent: "İçeriğe geç",
           workflowTitle: "Bağlamdan sürekliliğe",
           workflowLead: "NOUS yaklaşımı, proje bilgisini oturumlar ve araçlar arasında düzenli biçimde taşımaya odaklanır.",
           w1Title: "Önemliyi kaydet",
@@ -797,6 +869,7 @@
           navFaq: "FAQ",
           menuOpen: "Menü",
           menuClose: "Menü schließen",
+          skipToContent: "Zum Inhalt springen",
           workflowTitle: "Vom Kontext zur Kontinuität",
           workflowLead: "NOUS konzentriert sich darauf, Projektwissen strukturiert über Sitzungen und Tools hinweg verfügbar zu halten.",
           w1Title: "Wichtiges festhalten",
@@ -863,10 +936,14 @@
       const ogLocaleMeta = document.querySelector('meta[property="og:locale"]');
 
       function setMenuOpen(isOpen) {
+        const wasOpen = menuToggle.getAttribute("aria-expanded") === "true";
         menuToggle.setAttribute("aria-expanded", String(isOpen));
         navContainer.classList.toggle("nav-open", isOpen);
         const lang = document.documentElement.lang;
-        menuToggle.textContent = translations[lang][isOpen ? "menuClose" : "menuOpen"];
+        const label = translations[lang][isOpen ? "menuClose" : "menuOpen"];
+        menuToggle.textContent = label;
+        menuToggle.setAttribute("aria-label", label);
+        if (isOpen && !wasOpen) nav.querySelector("a").focus();
       }
 
       function setLang(lang, persist = false) {
@@ -956,9 +1033,26 @@
         setMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true");
       });
 
-      nav.addEventListener("click", (event) => {
-        if (event.target.closest("a")) {
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
           setMenuOpen(false);
+          menuToggle.focus();
+        }
+      });
+
+      nav.addEventListener("click", (event) => {
+        const link = event.target.closest("a");
+        if (!link) return;
+
+        const menuWasOpen = menuToggle.getAttribute("aria-expanded") === "true";
+        setMenuOpen(false);
+
+        if (menuWasOpen) {
+          const target = document.querySelector(link.hash);
+          if (target) {
+            target.setAttribute("tabindex", "-1");
+            target.focus({ preventScroll: true });
+          }
         }
       });
 
