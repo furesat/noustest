@@ -18,7 +18,12 @@
   const FULL = "attribute vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }";
   const HEAD = "precision highp float;\n";
 
+  // How fast everything circles the hole: PACE / r^1.5 in radians per second, as Kepler has it. The inside
+  // overtakes the outside: one turn takes about 40 seconds at the inner edge and a minute and a half further out.
+  const PACE = 0.8;
+
   const TRACE = HEAD + `
+    const float PACE = ${PACE.toFixed(3)}, SPAN = 28.;
     uniform vec2 u_size, u_core;
     uniform vec3 u_eye, u_front, u_right, u_up;
     uniform float u_gap, u_time, u_roll, u_gain, u_merge, u_far, u_keep;
@@ -59,20 +64,20 @@
       c = mix(c, vec3(1., .70, .38), smoothstep(.50, .80, t));
       return mix(c, vec3(.70, .85, 1.), smoothstep(.82, 1.18, t));
     }
-    vec4 disk(vec3 c, vec3 v, float far) {
+    vec4 disk(vec3 c, vec3 v, float far, float late) {
       float turn = atan(c.z, c.x) / 6.28318;
-      float speed = .30 * pow(far, -1.5);
+      float speed = PACE / 6.28318 * pow(far, -1.5);
       // The gas shears without end; two copies that take turns keep the streaks from winding up.
-      float beat = u_time / 26., one = fract(beat), two = fract(beat + .5);
-      float a = texture2D(u_grain, vec2(turn * 2. - speed * one * 26., far * .13)).r;
-      float b = texture2D(u_grain, vec2(turn * 2. - speed * two * 26. + .37, far * .13 + .41)).r;
-      float gas = mix(a, b, abs(2. * one - 1.));
-      float close = 1. - smoothstep(4., 13., u_gap);
-      if (close > 0.) gas += close * .55 * (texture2D(u_grain, vec2(turn * 2. - speed * u_time * .92, far * .13)).b - .5);
-      gas = max(gas, 0.);
-      float wide = texture2D(u_grain, vec2(turn - speed * u_time * .16, far * .031 + .2)).g;
+      float beat = (u_time - late) / SPAN, other = beat + .5;
+      float one = turn - speed * fract(beat) * SPAN, two = turn - speed * fract(other) * SPAN;
+      vec2 shift1 = vec2(.37, .23) * floor(beat), shift2 = vec2(.37, .23) * floor(other) + vec2(.19, .41);
+      float turns = abs(2. * fract(beat) - 1.);
+      vec3 fine = mix(texture2D(u_grain, vec2(one * 2., far * .13) + shift1).rgb, texture2D(u_grain, vec2(two * 2., far * .13) + shift2).rgb, turns);
+      float wide = mix(texture2D(u_grain, vec2(one, far * .05) + shift1).g, texture2D(u_grain, vec2(two, far * .05) + shift2).g, turns);
+      wide = smoothstep(.15, .80, wide);
+      float gas = max(fine.r + (1. - smoothstep(4., 13., u_gap)) * .55 * (fine.b - .5), 0.);
       float body = smoothstep(2.55, 3.35, far) * exp(-max(far - 3.4, 0.) * .40) * (1. - smoothstep(8.2, 11.5, far));
-      float dens = body * (.05 + 2.1 * gas * gas * gas) * (.35 + 1.1 * wide);
+      float dens = body * (.05 + 2.1 * gas * gas * gas) * (.32 + 1.24 * wide);
 
       vec3 along = vec3(-c.z, 0., c.x) / far;
       float beta = sqrt(.5 / (far - 1.)), toward = dot(along, normalize(v));
@@ -83,13 +88,13 @@
       // The minds: lights on their own orbits, each with a short wake. In the end all share one orbit.
       for (int i = 0; i < 10; i++) {
         vec4 m = u_minds[i];
-        float own = m.x - far, back = fract((atan(c.z, c.x) - m.y) / -6.28318);
+        float own = m.x - far, back = fract(m.y / 6.28318 - speed * late - turn);
         float side = min(back, 1. - back) * 6.28318 * far;
         float dot2 = own * own + side * side;
         vec3 hue = i == 0 ? vec3(1., .70, .38) : mix(vec3(.62, .82, 1.), vec3(1.), m.w);
-        col += hue * m.z * (exp(-dot2 * 120.) * 2.6 + exp(-dot2 * 11.) * .10 + exp(-own * own * 260.) * exp(-back * 9.) * .42);
+        col += hue * m.z * (.45 + .55 * shift * shift) * (exp(-dot2 * 120.) * 2.6 + exp(-dot2 * 11.) * .10 + exp(-own * own * 260.) * exp(-back * 9.) * .42);
       }
-      col += mix(vec3(1., .66, .34), vec3(.78, .89, 1.), smoothstep(.55, 1.05, shift)) * u_merge * exp(-pow((far - 3.0) * 13., 2.)) * .8;
+      col += mix(vec3(1., .66, .34), vec3(.78, .89, 1.), smoothstep(.55, 1.05, shift)) * u_merge * exp(-pow((far - 3.0) * 13., 2.)) * (.45 + .7 * wide);
       return vec4(col, clamp(dens * 1.15, 0., .92));
     }
 
@@ -112,7 +117,7 @@
       float miss = sqrt(h2 / max(1. - h2 / pow(1. + u_gap, 3.), 1e-4));
       float broken = ring * (1. - smoothstep(2.62, 2.80, miss));
       vec3 col = vec3(0.);
-      float left = 1., nearest = 99., seen = 0.;
+      float left = 1., nearest = 99., seen = 0., path = 0.;
       bool fell = false, gone = false;
       for (int i = 0; i < 110; i++) {
         r = length(p);
@@ -126,20 +131,24 @@
         float n2 = dot(next, next), n1 = sqrt(n2);
         v += next * (-1.5 * h2 / (n2 * n2 * n1)) * dt * .5;
         if (p.y * next.y < 0.) {
-          vec3 hit = mix(p, next, p.y / (p.y - next.y));
+          float part = p.y / (p.y - next.y);
+          vec3 hit = mix(p, next, part);
           float far = length(hit);
           seen += 1.;
           if (far > 2.4 && far < 12. && seen < 2.5) {
-            vec4 d = disk(hit, v, far);
+            // Light that went around the hole is older: it shows the gas where it was some seconds ago.
+            vec4 d = disk(hit, v, far, (path + dt * part - u_gap) * .7071 / PACE);
             // The second image is thinner than a pixel from far away and once the universe is small.
-            col += d.rgb * left * (seen > 1.5 ? smoothstep(.003, .06, u_gap) * (1. - broken) : 1.);
-            left *= 1. - d.a;
+            float there = seen > 1.5 ? 1. - broken : 1.;
+            col += d.rgb * left * there * (seen > 1.5 ? smoothstep(.003, .06, u_gap) : 1.);
+            left *= 1. - d.a * there;
           }
         }
         // A thin haze above the disk, so that its edge is soft.
         float flat1 = length(next.xz);
         col += left * vec3(1., .62, .36) * exp(-abs(next.y) * 5.) * smoothstep(2.6, 3.8, flat1) * exp(-flat1 * .52) * dt * .055;
         p = next;
+        path += dt;
       }
       if (ring > 0.) {
         float pixel = (1. + u_gap) / (1.55 * side);
@@ -310,7 +319,7 @@
       }
       return field.map((v) => ((v - low) / (high - low)) * 255);
     };
-    const fine = mix([[3, 11, 0.42], [5, 25, 0.32], [9, 58, 0.26]]);
+    const fine = mix([[4, 11, 0.40], [7, 25, 0.33], [13, 58, 0.27]]);
     const thin = mix([[13, 97, 0.55], [21, 230, 0.45]]);
     const wide = mix([[4, 5, 0.6], [8, 11, 0.4]]);
     for (let i = 0; i < n * n; i++) data.set([fine[i], wide[i], thin[i], 255], i * 4);
@@ -390,11 +399,11 @@
   };
   let depths = [];
 
-  let width = 1, height = 1, sharp = 1, quality = 1, pace = 0.016, count = 0, before = null, settled = false, anchors = [], goal = 0, s = 0, time = 40, born = 0, last = 0, skip = false, lost = false, dark = false;
+  let width = 1, height = 1, sharp = 1, quality = 1, pace = 0.016, count = 0, before = null, settled = false, anchors = [], goal = 0, s = 0, time = 40, born = 0, last = 0, tick = 0, skip = false, lost = false, dark = false;
   const pointer = { x: 0, y: 0, toX: 0, toY: 0 };
   const minds = Array.from({ length: 10 }, (_, i) => ({
     far: [5.0, 3.9, 6.0, 4.5, 6.5, 5.5, 3.6, 5.8, 4.2, 5.2][i],
-    from: i * 2.39996,
+    at: i * 2.39996,
     hue: ((i * 7) % 10) / 10
   }));
 
@@ -443,6 +452,9 @@
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.uniform1i(where, unit);
   };
+
+  // Each mind keeps its own circle until all of them share one.
+  const orbit = (m) => m.far + (3.05 - m.far) * smooth(0.15, 1, along(WAY.merge, s));
 
   function draw() {
     if (lost) return;
@@ -493,8 +505,7 @@
       gl.uniform1f(trace.merge, merge * smooth(2.1, 3, s));
       gl.uniform1f(trace.far, Math.max(14, r * 1.02));
       gl.uniform4fv(trace.minds, minds.flatMap((m, i) => {
-        const far = m.far + (3.05 - m.far) * smooth(0.15, 1, merge);
-        return [far, (m.from - time * 0.62 * Math.pow(m.far, -1.5) + Math.PI * 200) % (Math.PI * 2), (i ? 0.85 : 1.15) * (1 - smooth(0.7, 1, merge) * 0.75), m.hue];
+        return [orbit(m), m.at, (i ? 0.85 : 1.15) * (1 - smooth(0.7, 1, merge) * 0.75), m.hue];
       }));
       picture(0, grain, trace.grain);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -560,8 +571,9 @@
   function frame(now) {
     requestAnimationFrame(frame);
     const moving = Math.abs(goal - s) > 0.0008 || (born && time - born < 5);
-    // While nothing moves but the gas, every second picture is enough.
-    skip = !skip && !moving;
+    // While nothing moves but the gas, every second picture is enough, unless the device is already slow (low power mode).
+    skip = !skip && !moving && now - tick < 24;
+    tick = now;
     if (skip) return;
     const gone = (now - (last || now)) / 1000, step = Math.min(0.07, gone);
     last = now;
@@ -582,6 +594,7 @@
     }
     time += step;
     s += (goal - s) * (1 - Math.exp(-4.2 * step));
+    for (const m of minds) m.at = (m.at + step * PACE * Math.pow(orbit(m), -1.5)) % (Math.PI * 2);
     pointer.x += (pointer.toX - pointer.x) * (1 - Math.exp(-2 * step));
     pointer.y += (pointer.toY - pointer.y) * (1 - Math.exp(-2 * step));
     draw();

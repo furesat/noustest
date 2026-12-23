@@ -295,13 +295,6 @@ footer {
   max-width: 27em;
 }
 
-.again {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: inherit;
-}
-
 /* Upright screens: the hole above, the text below. */
 @media (max-aspect-ratio: 11/10) {
   .still .opening {
