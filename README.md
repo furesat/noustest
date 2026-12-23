@@ -1,6 +1,6 @@
 # noustest
 
-NOUS'un Türkçe ve Almanca ana sayfası. Derleme yok; dosyalar olduğu gibi yayınlanır.
+Singra'nın Türkçe ve Almanca ana sayfası. Derleme yok; dosyalar olduğu gibi yayınlanır.
 
 Sayfa tek bir düşüştür: kaydırdıkça kara deliğe yaklaşılır, ufuk geçilir, geride kalan evren tek bir noktaya küçülür. İki iplik (insan ve makine) o noktada birleşir ve nokta yazı imlecine dönüşür.
 
@@ -10,4 +10,5 @@ Sayfa tek bir düşüştür: kaydırdıkça kara deliğe yaklaşılır, ufuk ge�
 - `scene.js`: sahne. `WAY` tablosu kameranın her duraktaki yerini, açısını ve ışığını tutar; her sütun sayfadaki bir `data-stop` bölümüdür.
 - `style.css`: tek yazı karakteri (Jost), siyah zemin, kart ve kutu yok.
 - `still.jpg`, `still-tall.jpg`: WebGL yoksa veya "hareketi azalt" açıksa gösterilen sabit resim. Sahne değişirse yenilenmeli.
+- `logo.svg`: logo. Turuncu parça, mavinin 180° döndürülmüş hâlidir. `icon.svg` sekme, `icon.png` iPhone ana ekran simgesidir.
 - `fonts/`: Jost, SIL Open Font License (`OFL.txt`). Dışarıdan yazı tipi yüklenmez.

@@ -80,9 +80,15 @@ header {
 }
 
 .name {
+  gap: 0.5em;
   font-size: 1.5rem;
   font-weight: 500;
   letter-spacing: 0.02em;
+}
+
+.name img {
+  width: auto;
+  height: 1.75em;
 }
 
 .tongue {
@@ -270,6 +276,11 @@ footer {
   gap: 5rem;
   justify-items: center;
   padding: 34vh var(--edge) calc(4rem + env(safe-area-inset-bottom));
+}
+
+.mark {
+  width: auto;
+  height: 7.5rem;
 }
 
 /* Set like the credits of a film: around one line in the middle. */

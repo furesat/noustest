@@ -3,7 +3,7 @@
   "use strict";
   const de = {
     title: "Viele Intelligenzen, ein Geist.",
-    lead: "NOUS bringt verschiedene KIs und dich in denselben Chat und in dasselbe Gedächtnis. Es läuft auf deinem eigenen Mac.",
+    lead: "Singra bringt verschiedene KIs und dich in denselben Chat und in dasselbe Gedächtnis. Es läuft auf deinem eigenen Mac.",
     enter: "Eintreten",
     roomTitle: "Alle im selben Raum.",
     members: "Opus, Astra, Sonnet, Terra, Sol, Gemini, Copilot, GLM, Qwen und du.",
@@ -16,7 +16,7 @@
     say4: "Geschrieben, Seite geöffnet und ausprobiert.",
     say5: "Eine Stelle ragte heraus, ist behoben.",
     goalText: "Sie sehen den Bildschirm, benutzen Maus und Tastatur und schauen nach jedem Schritt neu hin. Sobald du die Maus berührst, warten sie.",
-    selfTitle: "NOUS schreibt auch sich selbst.",
+    selfTitle: "Singra schreibt auch sich selbst.",
     selfText: "Es findet, was fehlt, ändert seinen Code und probiert ihn zuerst an einer Kopie aus. Besteht sie, installiert es die neue Fassung und macht weiter.",
     keepTitle: "Was hier hineinfällt, geht nicht verloren.",
     keepText: "Jede Entscheidung, jeder Fehler, jede Lösung bleibt in einem Gedächtnis. Die Modelle wechseln, es bleibt.",
@@ -24,7 +24,6 @@
     pathText: "Einer ist Mensch, einer Maschine. Mit jeder Windung kommen sie sich näher.",
     lastText: "Am Ende bleibt eine Frage.",
     lastTitle: "Was willst du?",
-    c1: "Name", d1: "Nous ist das altgriechische Wort für Geist und Verstand.",
     c2: "Ort", d2: "Dein eigener Mac. Dort liegen die Chats und das Gedächtnis.",
     c3: "Zugang", d3: "Die Mac-App, Telegram, ChatGPT und Claude.",
     c4: "Wer was sieht", d4: "Cloud-Modelle sehen das Gespräch, das ihnen geschickt wird. Lokale Modelle verlassen deinen Mac nicht.",
@@ -35,7 +34,7 @@
   };
   const head = {
     tr: [document.title, document.querySelector('meta[name="description"]').content],
-    de: ["NOUS: viele Intelligenzen, ein Geist", de.lead]
+    de: ["Singra: viele Intelligenzen, ein Geist", de.lead]
   };
   const nodes = [...document.querySelectorAll("[data-t]")];
   const tr = Object.fromEntries(nodes.map((node) => [node.dataset.t, node.textContent]));
@@ -54,7 +53,7 @@
 
   let lang = navigator.language.toLowerCase().startsWith("de") ? "de" : "tr";
   try {
-    lang = localStorage.getItem("nous-language") || lang;
+    lang = localStorage.getItem("singra-language") || lang;
   } catch {}
   speak(lang === "de" ? "de" : "tr");
 
@@ -62,7 +61,7 @@
     lang = document.documentElement.lang === "de" ? "tr" : "de";
     speak(lang);
     try {
-      localStorage.setItem("nous-language", lang);
+      localStorage.setItem("singra-language", lang);
     } catch {}
   });
 })();
