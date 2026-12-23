@@ -98,9 +98,51 @@
 =======
 <<<<<<< ESKI
         <div class="lang-switch" role="group" aria-label="Dil seçimi">
-          <button class="lang-btn active" type="button" data-lang="tr">TR</button>
-          <button class="lang-btn" type="button" data-lang="de">DE</button>
+          <button class="lang-btn active" type="button" data-lang="tr" aria-label="Türkçe">TR</button>
+          <button class="lang-btn" type="button" data-lang="de" aria-label="Deutsch">DE</button>
         </div>
+=======
+<<<<<<< ESKI
+      <section class="hero" style="border-top: 0;">
+=======
+      <section class="hero" style="border-top: 0;" aria-labelledby="hero-title">
+=======
+<<<<<<< ESKI
+          <h1 data-i18n="heroTitle">Modeller değişir, NOUS hafızası kalır.</h1>
+=======
+          <h1 id="hero-title" data-i18n="heroTitle">Modeller değişir, NOUS hafızası kalır.</h1>
+=======
+<<<<<<< ESKI
+          menuOpen: "Menü",
+          menuClose: "Menüyü kapat",
+=======
+          menuOpen: "Menü",
+          menuClose: "Menüyü kapat",
+          skipToContent: "İçeriğe geç",
+=======
+<<<<<<< ESKI
+          menuOpen: "Menü",
+          menuClose: "Menü schließen",
+=======
+          menuOpen: "Menü",
+          menuClose: "Menü schließen",
+          skipToContent: "Zum Inhalt springen",
+=======
+<<<<<<< ESKI
+        const lang = document.documentElement.lang;
+        menuToggle.textContent = translations[lang][isOpen ? "menuClose" : "menuOpen"];
+=======
+        const lang = document.documentElement.lang;
+        const label = translations[lang][isOpen ? "menuClose" : "menuOpen"];
+        menuToggle.textContent = label;
+        menuToggle.setAttribute("aria-label", label);
+        position: sticky;
+        top: 0;
+        z-index: 20;
+=======
+        position: sticky;
+        top: 0;
+        z-index: 20;
 =======
         <div class="lang-switch" role="group" aria-label="Dil seçimi">
           <button class="lang-btn active" type="button" data-lang="tr" aria-label="Türkçe">TR</button>
@@ -1069,13 +1111,6 @@
       window.addEventListener("resize", () => {
         if (window.innerWidth > 1080) {
           setMenuOpen(false);
-        }
-      });
-
-      document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
-          setMenuOpen(false);
-          menuToggle.focus();
         }
       });
     </script>
