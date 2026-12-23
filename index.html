@@ -439,7 +439,6 @@
           <a href="#architecture" data-i18n="navArchitecture">Mimari</a>
           <a href="#privacy" data-i18n="navPrivacy">Veri ve Kontrol</a>
           <a href="#faq" data-i18n="navFaq">Sık Sorulanlar</a>
-          <a href="#deploy" data-i18n="navDeploy">Yayın</a>
         </nav>
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-i18n="menuOpen">Menü</button>
         <div class="lang-switch" role="group" aria-label="Dil seçimi">
@@ -460,7 +459,7 @@
           </p>
           <div class="actions">
             <a class="btn btn-primary" href="#features" data-i18n="ctaPrimary">Özellikleri İncele</a>
-            <a class="btn btn-secondary" href="#deploy" data-i18n="ctaSecondary">Dağıtım Notları</a>
+            <a class="btn btn-secondary" href="#faq" data-i18n="ctaSecondary">Sık Sorulanlar</a>
           </div>
         </div>
       </section>
@@ -621,7 +620,7 @@
         <div class="wrap">
           <div class="section-head">
             <h2 data-i18n="faqTitle">Sık sorulanlar</h2>
-            <p data-i18n="faqLead">NOUS'un hafıza katmanı olarak rolüne ve bu tanıtım sitesinin dağıtımına dair kısa yanıtlar.</p>
+            <p data-i18n="faqLead">NOUS'un rolüne ve çalışma biçimine dair kısa yanıtlar.</p>
           </div>
           <div class="faq-list">
             <details class="card">
@@ -636,49 +635,10 @@
               <summary data-i18n="q3">Proje verilerim nerede saklanır?</summary>
               <p data-i18n="a3">Bu, kullandığınız NOUS kurulumuna ve bağlı araçlara göre değişir. Yerel depolama, model ve servis ayarlarınızı ayrıca inceleyin.</p>
             </details>
-            <details class="card">
-              <summary data-i18n="q4">Bu site nasıl yayınlanır?</summary>
-              <p data-i18n="a4">Bu statik tanıtım sitesi, kök dizindeki netlify.toml ayarlarıyla ek derleme adımı olmadan Netlify'da yayınlanabilir.</p>
-            </details>
           </div>
         </div>
       </section>
 
-      <section id="deploy">
-        <div class="wrap">
-          <div class="section-head">
-            <h2 data-i18n="deployTitle">Netlify Yayınına Hazır</h2>
-            <p data-i18n="deployLead">
-              Statik yapı tek bir index.html dosyası ve kök dizindeki netlify.toml ile ek derleme adımı
-              gerektirmeden yayınlanır.
-            </p>
-          </div>
-          <div class="deploy-box">
-            <div class="card">
-              <h3 data-i18n="deployBoxTitle">Sıfır Derleme, Güvenlik Başlıkları</h3>
-              <p data-i18n="deployBoxBody">
-                Git deposunu Netlify'a bağladığınızda publish = "." ayarıyla doğrudan yayınlanır.
-                X-Content-Type-Options, X-Frame-Options, Referrer-Policy ve Permissions-Policy başlıkları tanımlıdır.
-              </p>
-            </div>
-            <pre><code>[build]
-  publish = "."
-
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Content-Type-Options = "nosniff"
-    X-Frame-Options = "DENY"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
-
-[[headers]]
-  for = "/*.html"
-  [headers.values]
-    Cache-Control = "public, max-age=0, must-revalidate"</code></pre>
-          </div>
-        </div>
-      </section>
     </main>
 
     <footer>
@@ -700,7 +660,6 @@
           navArchitecture: "Mimari",
           navPrivacy: "Veri ve Kontrol",
           navFaq: "Sık Sorulanlar",
-          navDeploy: "Yayın",
           menuOpen: "Menü",
           menuClose: "Menüyü kapat",
           workflowTitle: "Bağlamdan sürekliliğe",
@@ -720,21 +679,19 @@
           p3Title: "Açık sınırlar",
           p3Body: "Verinin hangi entegrasyonla işlendiğini ve ilgili servisin politikasını ayrıca kontrol edin.",
           faqTitle: "Sık sorulanlar",
-          faqLead: "NOUS'un hafıza katmanı olarak rolüne ve bu tanıtım sitesinin dağıtımına dair kısa yanıtlar.",
+          faqLead: "NOUS'un rolüne ve çalışma biçimine dair kısa yanıtlar.",
           q1: "NOUS bir yapay zeka modeli mi?",
           a1: "Hayır. NOUS; modeller arasında proje bağlamı, kararlar ve çalışma geçmişi için süreklilik sağlamayı amaçlayan bir hafıza ve orkestrasyon yaklaşımıdır.",
           q2: "NOUS belirli bir sağlayıcıya bağlı mı?",
           a2: "Temel hedef sağlayıcıdan bağımsız çalışmaktır. Kullanılabilir modeller ve entegrasyonlar kurulumunuza bağlıdır.",
           q3: "Proje verilerim nerede saklanır?",
           a3: "Bu, kullandığınız NOUS kurulumuna ve bağlı araçlara göre değişir. Yerel depolama, model ve servis ayarlarınızı ayrıca inceleyin.",
-          q4: "Bu site nasıl yayınlanır?",
-          a4: "Bu statik tanıtım sitesi, kök dizindeki netlify.toml ayarlarıyla ek derleme adımı olmadan Netlify'da yayınlanabilir.",
           eyebrow: "YEREL HAFIZA VE ÇOKLU YAPAY ZEKA",
           heroTitle: "Modeller değişir, NOUS hafızası kalır.",
           heroLead:
             "NOUS, bağlamı, kararları ve çalışma geçmişini tek bir sağlayıcıya kilitlenmeden saklayan, çoklu model iş akışlarını ortak bir zeminde buluşturan hafıza mimarisidir.",
           ctaPrimary: "Özellikleri İncele",
-          ctaSecondary: "Dağıtım Notları",
+          ctaSecondary: "Sık Sorulanlar",
           featuresTitle: "Temel Özellikler",
           featuresLead:
             "Tek bir modele bağlı kalmadan uzun vadeli mühendislik ve operasyon sürekliliği sağlar.",
@@ -755,12 +712,6 @@
           s3Body: "Çoklu model ve araç entegrasyonu.",
           s4Title: "Süreklilik",
           s4Body: "Oturumlar arası tutarlı bağlam.",
-          deployTitle: "Netlify Yayınına Hazır",
-          deployLead:
-            "Statik yapı tek bir index.html dosyası ve kök dizindeki netlify.toml ile ek derleme adımı gerektirmeden yayınlanır.",
-          deployBoxTitle: "Sıfır Derleme, Güvenlik Başlıkları",
-          deployBoxBody:
-            "Git deposunu Netlify'a bağladığınızda publish = \".\" ayarıyla doğrudan yayınlanır. X-Content-Type-Options, X-Frame-Options, Referrer-Policy ve Permissions-Policy başlıkları tanımlıdır.",
           footerNote: "Türkçe ve Almanca destekli statik tanıtım sayfası"
         },
         de: {
@@ -773,7 +724,6 @@
           navArchitecture: "Architektur",
           navPrivacy: "Daten & Kontrolle",
           navFaq: "FAQ",
-          navDeploy: "Bereitstellung",
           menuOpen: "Menü",
           menuClose: "Menü schließen",
           workflowTitle: "Vom Kontext zur Kontinuität",
@@ -793,21 +743,19 @@
           p3Title: "Klare Grenzen",
           p3Body: "Prüfen Sie, über welche Integration Daten verarbeitet werden und welche Richtlinien für den Dienst gelten.",
           faqTitle: "Häufige Fragen",
-          faqLead: "Kurze Antworten zur Rolle von NOUS als Speicherschicht und zur Veröffentlichung dieser Infoseite.",
+          faqLead: "Kurze Antworten zur Rolle und Funktionsweise von NOUS.",
           q1: "Ist NOUS ein KI-Modell?",
           a1: "Nein. NOUS ist ein Speicher- und Orchestrierungsansatz, der Kontinuität für Projektkontext, Entscheidungen und Arbeitsverlauf über Modelle hinweg ermöglichen soll.",
           q2: "Ist NOUS an einen bestimmten Anbieter gebunden?",
           a2: "Das grundlegende Ziel ist Anbieterunabhängigkeit. Verfügbare Modelle und Integrationen hängen von Ihrer Einrichtung ab.",
           q3: "Wo werden meine Projektdaten gespeichert?",
           a3: "Das hängt von Ihrer NOUS-Installation und den verbundenen Tools ab. Prüfen Sie die Einstellungen für lokalen Speicher, Modelle und Dienste separat.",
-          q4: "Wie wird diese Website veröffentlicht?",
-          a4: "Diese statische Infoseite kann mithilfe der netlify.toml im Stammverzeichnis ohne zusätzlichen Build-Schritt auf Netlify veröffentlicht werden.",
           eyebrow: "LOKALER SPEICHER UND MULTI-KI",
           heroTitle: "Modelle wechseln, NOUS bleibt.",
           heroLead:
             "NOUS ist eine Speicherarchitektur, die Kontext, Entscheidungen und Verlauf ohne Anbieterbindung sichert und Multi-Modell-Workflows auf einer gemeinsamen Basis vereint.",
           ctaPrimary: "Funktionen ansehen",
-          ctaSecondary: "Deployment-Hinweise",
+          ctaSecondary: "Häufige Fragen",
           featuresTitle: "Kernfunktionen",
           featuresLead:
             "Sorgt für langfristige Kontinuität in Engineering und Betrieb ohne Abhängigkeit von einem Modell.",
@@ -828,12 +776,6 @@
           s3Body: "Multi-Modell- und Tool-Integration.",
           s4Title: "Kontinuität",
           s4Body: "Konsistenter Kontext über Sitzungen hinweg.",
-          deployTitle: "Bereit für Netlify",
-          deployLead:
-            "Die statische Struktur wird mit index.html und netlify.toml im Stammverzeichnis ohne Build-Schritt veröffentlicht.",
-          deployBoxTitle: "Kein Build, Sicherheits-Header",
-          deployBoxBody:
-            "Nach dem Verbinden mit Netlify wird direkt über publish = \".\" ausgeliefert. X-Content-Type-Options, X-Frame-Options, Referrer-Policy und Permissions-Policy sind gesetzt.",
           footerNote: "Statische Landingpage mit Deutsch- und Türkisch-Umschalter"
         }
       };
