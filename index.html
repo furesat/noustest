@@ -992,7 +992,8 @@
     </script>
 
     <script>
-      // Living background: a black hole with a neural web inside. Without WebGL the plain page stays.
+      // Living background: eight models circle one shared memory. A thought falls in, spreads through
+      // the web and comes back to the others. Without WebGL the plain page stays.
       (() => {
         "use strict";
         const sky = document.getElementById("cosmos");
@@ -1014,6 +1015,10 @@
         uniform float u_time;
         uniform vec2 u_mouse;
         uniform vec2 u_core;
+        uniform vec3 u_minds[8];
+        uniform vec3 u_hues[8];
+        uniform vec3 u_tint;
+        uniform float u_energy;
         uniform float u_scroll;
         uniform float u_theme;
         uniform float u_deep;
@@ -1130,10 +1135,18 @@
           col+=gold*disk*mix(.90,.38,u_theme);
           col+=whiteHot*disk2*density*mix(.42,.19,u_theme);
 
+          // Every model lights the gas around it in its own colour.
+          for(int i=0;i<8;i++){
+            vec3 mind=u_minds[i];
+            float md=length(p-mind.xy);
+            col+=u_hues[i]*mind.z*(exp(-md*8.0)*(.035+web*.55+current*.10)+exp(-md*30.0)*.10);
+          }
+
           // Photon ring and secondary lens rings.
           float photon=exp(-abs(r-.305)*72.0);
           float lensRing=exp(-abs(r-.37)*28.0)*.36 + exp(-abs(r-.46)*22.0)*.14;
-          col+=mix(vec3(.73,.90,1.),vec3(.10,.30,.49),u_theme)*photon*mix(1.45,.62,u_theme);
+          col+=mix(vec3(.73,.90,1.),vec3(.10,.30,.49),u_theme)*photon*mix(1.30,.62,u_theme)*(1.0-min(u_energy,1.0)*.45);
+          col+=u_tint*(exp(-abs(r-.305)*34.0)*.55+exp(-abs(r-.33)*13.0)*.10)*u_energy;
           col+=cyan*lensRing*mix(.42,.20,u_theme);
 
           // Event horizon. It stays genuinely dark in both themes.
@@ -1192,7 +1205,7 @@
           gl.enableVertexAttribArray(corner);
           gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
           at = {};
-          for (const name of ["resolution", "time", "mouse", "core", "scroll", "theme", "deep", "pulsePos", "pulseAge"]) {
+          for (const name of ["resolution", "time", "mouse", "core", "minds", "hues", "tint", "energy", "scroll", "theme", "deep", "pulsePos", "pulseAge"]) {
             at[name] = gl.getUniformLocation(program, "u_" + name);
           }
           return true;
@@ -1209,33 +1222,64 @@
         let time = 8.4, last = 0, depth = 0, deep = 0, deepTo = 0, nodes = [], edges = [], lost = false, odd = false;
         const between = (a, b) => a + Math.random() * (b - a);
 
+        const hues = [
+          ["Sol", 255, 196, 92], ["Astra", 150, 214, 255], ["Terra", 94, 234, 172], ["Oto", 236, 242, 255],
+          ["Opus", 255, 132, 92], ["Sonnet", 255, 168, 190], ["Copilot", 182, 140, 255], ["Gemini", 92, 150, 255]
+        ];
+        const white = [214, 238, 255];
+        // A soft light, painted once for each colour.
+        function lamp(color) {
+          const canvas = document.createElement("canvas");
+          canvas.width = canvas.height = 64;
+          const pen = canvas.getContext("2d");
+          const light = pen.createRadialGradient(32, 32, 0, 32, 32, 32);
+          light.addColorStop(0, "rgba(255,255,255,1)");
+          light.addColorStop(0.12, `rgba(${color},.95)`);
+          light.addColorStop(0.36, `rgba(${color},.26)`);
+          light.addColorStop(1, `rgba(${color},0)`);
+          pen.fillStyle = light;
+          pen.fillRect(0, 0, 64, 64);
+          return canvas;
+        }
+        const minds = hues.map(([name, ...color], i) => ({
+          name, color, lamp: lamp(color), glow: 0,
+          // Spread around the ring; nearly equal speeds keep them from bunching up.
+          angle: i * 0.785 - i * 1.31, speed: 0.115 + (i % 3) * 0.004,
+          size: 0.385 + (i % 3) * 0.026, lean: 0.5 + (i % 4) * 0.09, turn: i * 1.31
+        }));
+        const guest = { color: white, lamp: lamp(white) };
+        const mindData = new Float32Array(24);
+        const hueData = new Float32Array(minds.flatMap((m) => m.color.map((c) => c / 255)));
+        const tint = [0.6, 0.85, 1];
+        let energy = 0, bond = 0, comets = [], waves = [], nextThought = 9, nextChorus = 14, copyEdge = 0;
+        const later = [];
+        const wait = (delay, run) => later.push({ at: time + delay, run });
+
         function build() {
           nodes = [];
           edges = [];
-          const count = width < 760 ? 120 : 220;
+          comets = [];
+          waves = [];
+          const count = width < 760 ? 130 : 230;
           for (let i = 0; i < count; i++) {
-            const strand = i % 7;
-            const angle = between(0, Math.PI * 2) + strand * 0.78;
-            const far = Math.pow(Math.random(), 0.62) * 2.25 + 0.42;
-            const branch = Math.sin(far * 2.4 + strand) * 0.26;
+            // Evenly over a ball, with folds: closer to a mind than to a net.
+            const y = 1 - (2 * (i + 0.5)) / count, a = i * 2.39996;
+            const fold = 0.8 + 0.2 * Math.sin(a * 3 + y * 7);
+            const far = (i % 4 ? 1 : between(0.3, 0.7)) * fold;
+            const flat = Math.sqrt(1 - y * y);
             nodes.push({
-              x: Math.cos(angle + branch) * far,
-              y: between(-0.76, 0.76) + Math.sin(angle * 2 + strand) * 0.18,
-              z: Math.sin(angle + branch) * far,
-              size: between(0.45, 1.65),
-              phase: between(0, Math.PI * 2),
-              kind: Math.random()
+              x: Math.cos(a) * flat * far + between(-0.05, 0.05), y: y * far * 0.92, z: Math.sin(a) * flat * far + between(-0.05, 0.05),
+              size: between(0.5, 1.4), phase: between(0, Math.PI * 2), heat: 0, color: white, links: []
             });
           }
           nodes.forEach((a, i) => {
-            const near = [];
-            for (let j = i + 1; j < count; j++) {
-              const b = nodes[j];
-              const d = (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2;
-              if (d < 0.66) near.push([d, j]);
+            const near = nodes.map((b, j) => [Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z), j]).sort((p, q) => p[0] - q[0]);
+            for (const [far, j] of near.slice(1, 4)) {
+              if (a.links.some((l) => l.to === j)) continue;
+              edges.push([i, j]);
+              a.links.push({ to: j, far });
+              nodes[j].links.push({ to: i, far });
             }
-            near.sort((p, q) => p[0] - q[0]);
-            for (const [, j] of near.slice(0, a.kind > 0.82 ? 3 : 2)) edges.push({ a: i, b: j, phase: between(0, 8), hot: Math.random() > 0.88 });
           });
         }
 
@@ -1251,6 +1295,7 @@
           gl.viewport(0, 0, sky.width, sky.height);
           const wide = width / height > 1.15;
           core = wide ? { x: (width / height) * 0.22, y: 0.015 } : { x: 0, y: (0.22 * height) / Math.min(width, height) };
+          copyEdge = wide ? document.querySelector(".hero-copy").getBoundingClientRect().right + 24 : width;
           if (!nodes.length || before < 760 !== width < 760) build();
           scrolled();
           if (calm.matches) draw();
@@ -1263,50 +1308,216 @@
           holder.style.opacity = deepTo ? 1 : (1 - way * 0.8).toFixed(3);
         }
 
-        function drawWeb() {
-          const short = Math.min(width, height);
-          const mx = mouse.x, my = mouse.y;
-          const cx = width / 2 + core.x * short + (mx - 0.5) * width * 0.025;
-          const cy = height / 2 - core.y * short + (my - 0.5) * height * 0.022;
-          const ry = time * 0.035 + (mx - 0.5) * 0.13, rx = -0.12 + (my - 0.5) * 0.08;
-          const cosY = Math.cos(ry), sinY = Math.sin(ry), cosX = Math.cos(rx), sinX = Math.sin(rx);
-          const dots = nodes.map((n) => {
-            const x = n.x * cosY - n.z * sinY, z1 = n.x * sinY + n.z * cosY;
-            const y = n.y * cosX - z1 * sinX, z = n.y * sinX + z1 * cosX;
-            const scale = (short * 0.44) / Math.max(0.75, 4.35 - deep * 0.62 - z);
-            return { x: cx + x * scale, y: cy + y * scale, depth: Math.max(0, Math.min(1, (z + 2.4) / 4.8)) };
-          });
-          ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-          ctx.clearRect(0, 0, width, height);
-          const dot = (x, y, r, color) => {
-            ctx.fillStyle = color;
-            ctx.beginPath();
-            ctx.arc(x, y, r, 0, Math.PI * 2);
-            ctx.fill();
-          };
-          edges.forEach((e, i) => {
-            const a = dots[e.a], b = dots[e.b];
-            const alpha = 0.13 * (0.28 + (a.depth + b.depth) * 0.36) * (e.hot ? 1.45 : 1);
-            ctx.strokeStyle = `rgba(${e.hot ? "255,190,116" : "118,194,255"},${alpha})`;
-            ctx.lineWidth = e.hot ? 0.8 : 0.6;
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.stroke();
-            if (e.hot || i % 13 === 0) {
-              const u = (time * 0.075 + e.phase) % 1;
-              dot(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, e.hot ? 1.25 : 0.9, e.hot ? "rgba(255,211,158,.45)" : "rgba(174,225,255,.45)");
+        // ---- the shared memory ----
+        // A thought runs from point to point and leaves the colour of the model it came from.
+        function spread(from, color, strength) {
+          waves.push({ color, seen: new Set([from]), due: [{ node: from, at: time, strength }] });
+        }
+        function remember() {
+          for (const wave of waves) {
+            const next = [];
+            for (const item of wave.due) {
+              if (item.at > time) {
+                next.push(item);
+                continue;
+              }
+              const node = nodes[item.node];
+              node.heat = Math.max(node.heat, item.strength);
+              node.color = wave.color;
+              if (item.strength < 0.2) continue;
+              for (const link of node.links) {
+                if (wave.seen.has(link.to)) continue;
+                wave.seen.add(link.to);
+                next.push({ node: link.to, at: time + link.far * 0.55, strength: item.strength * 0.88 });
+              }
             }
+            wave.due = next;
+          }
+          waves = waves.filter((wave) => wave.due.length);
+        }
+
+        function think(mind, shared = true) {
+          mind.glow = 1;
+          const target = Math.floor(Math.random() * nodes.length);
+          comets.push({ from: mind, to: nodes[target], who: mind, born: time, life: between(1.3, 1.8), bend: between(0.25, 0.5) * (Math.random() < 0.5 ? -1 : 1), done() {
+            spread(target, mind.color, 1);
+            mind.color.forEach((c, i) => (tint[i] += ((c / 255) ** 1.6 - tint[i]) * 0.75));
+            energy = Math.min(0.9, energy + 0.35);
+            if (!shared) return;
+            // What one model learned reaches the others.
+            const others = minds.filter((m) => m !== mind).sort(() => Math.random() - 0.5).slice(0, 3);
+            others.forEach((other, i) => wait(0.55 + i * 0.16, () => comets.push({
+              from: nodes[target], to: other, who: mind, born: time, life: 1.2, bend: between(-0.3, 0.3), small: true, done() { other.glow = Math.max(other.glow, 0.8); }
+            })));
+          } });
+        }
+        // One question, everybody thinks, one answer.
+        function chorus() {
+          bond = 1;
+          minds.forEach((mind, i) => wait(0.12 * i, () => think(mind, false)));
+          wait(3.1, () => {
+            tint.splice(0, 3, 0.75, 0.92, 1);
+            energy = 1.25;
+            const place = middle();
+            pulse.x = place.x / width;
+            pulse.y = 1 - place.y / height;
+            pulse.age = 0;
+            minds.forEach((mind) => (mind.glow = 1));
           });
-          dots.forEach((p, i) => {
-            const n = nodes[i], warm = n.kind > 0.94;
-            const alpha = 0.24 * (0.35 + p.depth * 0.65) * (0.55 + 0.45 * Math.sin(time * 0.7 + n.phase)) * (warm ? 1.5 : 1);
-            dot(p.x, p.y, n.size * (0.65 + p.depth * 0.45), `rgba(${warm ? "255,202,139" : "185,225,255"},${alpha})`);
+          nextChorus = time + 15;
+          nextThought = time + 5;
+        }
+
+        function middle() {
+          const short = Math.min(width, height);
+          return {
+            short,
+            x: width / 2 + (core.x + (mouse.x - 0.5) * 0.055) * short,
+            y: height / 2 - (core.y - (mouse.y - 0.5) * 0.038) * short
+          };
+        }
+        const smooth = (a, b, v) => {
+          const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
+          return t * t * (3 - 2 * t);
+        };
+        function place(mid) {
+          const spin = time * 0.07 + (mouse.x - 0.5) * 0.5, tip = 0.28 + (mouse.y - 0.5) * 0.3;
+          const cs = Math.cos(spin), sn = Math.sin(spin), ct = Math.cos(tip), st = Math.sin(tip);
+          for (const n of nodes) {
+            const x = n.x * cs - n.z * sn, z1 = n.x * sn + n.z * cs;
+            const y = n.y * ct - z1 * st, z = n.y * st + z1 * ct;
+            const scale = (mid.short * 0.232 * 3.4) / (3.4 - z * 0.8);
+            n.sx = mid.x + x * scale;
+            n.sy = mid.y + y * scale;
+            n.near = (z + 1) / 2;
+          }
+          minds.forEach((m, i) => {
+            const a = m.angle + time * m.speed * (1 + deep * 0.6);
+            const u = Math.cos(a), v = Math.sin(a) * Math.cos(m.lean), z = Math.sin(a) * Math.sin(m.lean);
+            const x = (u * Math.cos(m.turn) - v * Math.sin(m.turn)) * m.size, y = (u * Math.sin(m.turn) + v * Math.cos(m.turn)) * m.size;
+            m.sx = mid.x + x * mid.short;
+            m.sy = mid.y + y * mid.short;
+            m.near = (z + 1) / 2;
+            // Behind the hole there is nothing to see.
+            m.seen = z < 0 ? smooth(0.26, 0.31, Math.hypot(x, y)) : 1;
+            mindData.set([x, -y, m.seen * (0.45 + m.near * 0.4 + m.glow * 0.8)], i * 3);
           });
+        }
+
+        function glowAt(image, x, y, r, alpha) {
+          if (alpha < 0.01) return;
+          ctx.globalAlpha = Math.min(1, alpha);
+          ctx.drawImage(image, x - r, y - r, r * 2, r * 2);
+        }
+        function drawWeb(mid) {
+          ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+          ctx.globalAlpha = 1;
+          ctx.globalCompositeOperation = "source-over";
+          ctx.clearRect(0, 0, width, height);
+          ctx.globalCompositeOperation = "lighter";
+          const unit = Math.max(0.62, mid.short / 900);
+
+          // The web at rest is one path; only what is active gets its own colour.
+          ctx.lineWidth = 0.6;
+          ctx.strokeStyle = "rgba(118,184,255,.13)";
+          ctx.beginPath();
+          const active = [];
+          for (const [i, j] of edges) {
+            const a = nodes[i], b = nodes[j];
+            if (a.heat + b.heat > 0.06) active.push(a, b);
+            ctx.moveTo(a.sx, a.sy);
+            ctx.lineTo(b.sx, b.sy);
+          }
+          ctx.stroke();
+          for (let i = 0; i < active.length; i += 2) {
+            const a = active[i], b = active[i + 1], hot = (a.heat + b.heat) / 2;
+            ctx.strokeStyle = `rgba(${(a.heat > b.heat ? a : b).color},${Math.min(0.9, hot * (0.35 + (a.near + b.near) * 0.35))})`;
+            ctx.lineWidth = 0.6 + hot * 0.9 * unit;
+            ctx.beginPath();
+            ctx.moveTo(a.sx, a.sy);
+            ctx.lineTo(b.sx, b.sy);
+            ctx.stroke();
+          }
+          for (const n of nodes) {
+            const calmLight = (0.12 + n.near * 0.3) * (0.7 + 0.3 * Math.sin(time * 0.7 + n.phase));
+            const r = (n.size * (0.6 + n.near * 0.6) + n.heat * 1.5) * unit;
+            ctx.fillStyle = `rgba(${n.color},${Math.min(1, calmLight + n.heat * 0.85)})`;
+            ctx.beginPath();
+            ctx.arc(n.sx, n.sy, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // While they think together the models are joined.
+          if (bond > 0.02) {
+            for (let i = 0; i < minds.length; i++) {
+              for (const j of [(i + 1) % 8, (i + 3) % 8]) {
+                const a = minds[i], b = minds[j], alpha = bond * 0.42 * Math.min(a.seen, b.seen);
+                if (alpha < 0.01) continue;
+                const line = ctx.createLinearGradient(a.sx, a.sy, b.sx, b.sy);
+                line.addColorStop(0, `rgba(${a.color},${alpha})`);
+                line.addColorStop(1, `rgba(${b.color},${alpha})`);
+                ctx.strokeStyle = line;
+                ctx.lineWidth = 0.9;
+                ctx.beginPath();
+                ctx.moveTo(a.sx, a.sy);
+                ctx.quadraticCurveTo(mid.x + (a.sx + b.sx - 2 * mid.x) * 0.62, mid.y + (a.sy + b.sy - 2 * mid.y) * 0.62, b.sx, b.sy);
+                ctx.stroke();
+              }
+            }
+          }
+
+          for (const c of comets) {
+            const t = (time - c.born) / c.life;
+            const x0 = c.x0 ?? c.from.sx, y0 = c.y0 ?? c.from.sy, x1 = c.to.sx, y1 = c.to.sy;
+            const mx = (x0 + x1) / 2 - (y1 - y0) * c.bend, my = (y0 + y1) / 2 + (x1 - x0) * c.bend;
+            for (let k = 0; k < 30; k++) {
+              const raw = t - k * 0.0085;
+              if (raw < 0) break;
+              const u = raw * raw * (3 - 2 * raw), v = 1 - u, rest = 1 - k / 30;
+              glowAt(c.who.lamp, v * v * x0 + 2 * v * u * mx + u * u * x1, v * v * y0 + 2 * v * u * my + u * u * y1, (c.small ? 7 : 12) * unit * (0.35 + rest * 0.65), rest * rest * (c.small ? 0.32 : 0.5));
+            }
+          }
+
+          ctx.globalCompositeOperation = "source-over";
+          ctx.font = "600 11px Inter, system-ui, sans-serif";
+          for (const m of minds) {
+            const r = (13 + m.near * 9 + m.glow * 13) * unit;
+            glowAt(m.lamp, m.sx, m.sy, r, m.seen * (0.7 + m.near * 0.3));
+            if (width < 760 || (!deepTo && m.sx < copyEdge)) continue;
+            ctx.globalAlpha = m.seen * (0.45 + m.near * 0.3 + m.glow * 0.25);
+            ctx.fillStyle = `rgb(${m.color})`;
+            ctx.shadowColor = "rgba(2,4,11,.95)";
+            ctx.shadowBlur = 6;
+            ctx.fillText(m.name, m.sx + 13 * unit + 3, m.sy + 4);
+          }
+          ctx.shadowBlur = 0;
+          ctx.globalAlpha = 1;
+        }
+
+        function live(step) {
+          for (let i = later.length - 1; i >= 0; i--) if (later[i].at <= time) later.splice(i, 1)[0].run();
+          if (time > nextChorus) chorus();
+          else if (time > nextThought) {
+            think(minds[Math.floor(Math.random() * 8)]);
+            nextThought = time + between(0.8, 1.7);
+          }
+          for (const c of comets) if (time - c.born >= c.life) c.done();
+          comets = comets.filter((c) => time - c.born < c.life);
+          remember();
+          for (const n of nodes) n.heat *= Math.exp(-step * 0.75);
+          for (const m of minds) m.glow *= Math.exp(-step * 1.5);
+          energy *= Math.exp(-step * 1.3);
+          bond *= Math.exp(-step * 0.55);
         }
 
         function draw() {
           if (lost) return;
+          const mid = middle();
+          place(mid);
+          gl.uniform3fv(at.minds, mindData);
+          gl.uniform3fv(at.hues, hueData);
+          gl.uniform3fv(at.tint, tint);
+          gl.uniform1f(at.energy, energy);
           gl.uniform2f(at.resolution, sky.width, sky.height);
           gl.uniform1f(at.time, time);
           gl.uniform2f(at.mouse, mouse.x, 1 - mouse.y);
@@ -1317,7 +1528,7 @@
           gl.uniform2f(at.pulsePos, pulse.x, pulse.y);
           gl.uniform1f(at.pulseAge, pulse.age);
           gl.drawArrays(gl.TRIANGLES, 0, 3);
-          drawWeb();
+          drawWeb(mid);
         }
 
         function frame(now) {
@@ -1331,6 +1542,7 @@
           const ease = 1 - Math.exp(-2.7 * step);
           time += step;
           pulse.age += step;
+          live(step);
           mouse.x += (mouse.toX - mouse.x) * ease;
           mouse.y += (mouse.toY - mouse.y) * ease;
           deep += (deepTo - deep) * ease;
@@ -1361,9 +1573,16 @@
         }, { passive: true });
         addEventListener("click", (event) => {
           if (event.target.closest("a, button, summary, .card")) return;
+          if (calm.matches) return;
           pulse.x = event.clientX / width;
           pulse.y = 1 - event.clientY / height;
           pulse.age = 0;
+          // The visitor's thought goes in, then all of them answer.
+          const target = Math.floor(Math.random() * nodes.length);
+          comets.push({ x0: event.clientX, y0: event.clientY, to: nodes[target], who: guest, born: time, life: 1.1, bend: 0.2, done() {
+            spread(target, white, 1);
+            chorus();
+          } });
         });
         addEventListener("scroll", scrolled, { passive: true });
         addEventListener("resize", resize, { passive: true });
@@ -1382,6 +1601,16 @@
         });
 
         resize();
+        if (calm.matches) {
+          // A still picture, taken in the middle of a shared thought.
+          minds.forEach((mind, i) => spread(i * 13, mind.color, 1));
+          for (let i = 0; i < 24; i++) {
+            time += 0.05;
+            remember();
+          }
+          bond = 0.6;
+          draw();
+        }
         requestAnimationFrame(frame);
       })();
     </script>
