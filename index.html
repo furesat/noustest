@@ -273,6 +273,15 @@
         border-top: 1px solid var(--border);
       }
 
+      /* Text that stands directly on the living background. */
+      .hero-copy,
+      .section-head,
+      .experience-layout,
+      .footer-inner {
+        --muted: #c3cddb;
+        text-shadow: 0 0 3px rgba(2, 4, 11, 0.95), 0 0 14px rgba(2, 4, 11, 0.95), 0 0 30px rgba(2, 4, 11, 0.8);
+      }
+
       .section-head {
         margin-bottom: 36px;
       }
@@ -1015,6 +1024,7 @@
         uniform float u_time;
         uniform vec2 u_mouse;
         uniform vec2 u_core;
+        uniform float u_zoom;
         uniform vec3 u_minds[8];
         uniform vec3 u_hues[8];
         uniform float u_scroll;
@@ -1067,7 +1077,7 @@
 
           vec2 core=u_core+(u_mouse-vec2(.5))*vec2(.055,.038);
 
-          vec2 p=uv-core;
+          vec2 p=(uv-core)/u_zoom;
           float r=length(p);
           float ang=atan(p.y,p.x);
 
@@ -1144,11 +1154,14 @@
           col+=mix(vec3(.73,.90,1.),vec3(.10,.30,.49),u_theme)*photon*mix(1.30,.62,u_theme);
           col+=cyan*lensRing*mix(.42,.20,u_theme);
 
+          // The ring fades while the page passes through it, so the text stays readable.
+          col*=mix(1.0,.22,smoothstep(1.0,1.9,u_zoom));
+
           // Event horizon. It stays genuinely dark in both themes.
           float coreMask=1.0-smoothstep(.245,.285,r);
           vec3 eventDark=mix(vec3(.0005,.0015,.004),vec3(.018,.045,.078),u_theme);
           col=mix(col,eventDark,coreMask*.985);
-          float tissue=fbm(p*17.0+vec2(t*.03,-t*.02));
+          float tissue=fbm(p*17.0*mix(1.0,u_zoom,.45)+vec2(t*.03,-t*.02));
           col+=(vec3(.010,.050,.085))*coreMask*(.25+tissue*tissue*2.4)*(1.0-smoothstep(.16,.27,r)*.6);
           float innerHalo=exp(-r*12.0)*(1.0-coreMask);
           col+=cyan*innerHalo*mix(.17,.09,u_theme);
@@ -1177,14 +1190,15 @@
           attribute vec3 a_dir;
           attribute vec4 a_form;
           attribute vec2 a_who;
-          uniform vec3 u_rest[20];
+          uniform vec4 u_rest[20];
           uniform vec4 u_fire[20];
           uniform vec4 u_turn;
           uniform vec2 u_mid, u_fit;
           uniform float u_now, u_pixel;
+          uniform vec3 u_span;
           varying vec2 v_uv, v_at;
           varying vec3 v_rest, v_fire;
-          varying float v_blur, v_kind, v_path, v_id, v_act;
+          varying float v_blur, v_kind, v_path, v_id, v_act, v_tip;
           void main() {
             vec3 p = a_pos, d = a_dir;
             int id = int(a_who.x + .5);
@@ -1202,14 +1216,17 @@
             d.xz = mat2(u_turn.x, u_turn.y, -u_turn.y, u_turn.x) * d.xz;
             p.yz = mat2(u_turn.z, u_turn.w, -u_turn.w, u_turn.z) * p.yz;
             d.yz = mat2(u_turn.z, u_turn.w, -u_turn.w, u_turn.z) * d.yz;
-            float grow = .255 * 3.4 / (3.4 - p.z * .8);
-            vec2 at = vec2(p.x, -p.y) * grow;
+            float near = 3.4 / (3.4 - p.z * .8), grow = u_span.z * near;
+            vec2 at = vec2(p.x, -p.y) * u_span.xy * near;
+            // How far this branch has grown: it starts at the body and is thinnest at its tip.
+            float young = u_rest[id].w - (a_who.x > 18.5 ? abs(a_form.w - 1.35) : a_form.w);
+            float ripe = smoothstep(0., .32, young);
             // Out of focus means wider and fainter, as under a microscope.
             float soft = abs(p.z - .22);
-            float thick = a_form.z * grow, wide = thick + soft * soft * .011;
+            float thick = a_form.z * grow * mix(.3, 1., ripe), wide = thick + soft * soft * .043 * u_span.z;
             wide = max(wide, u_pixel);
             v_blur = clamp((wide - thick) / wide, 0., 1.);
-            vec2 way = vec2(d.x, -d.y);
+            vec2 way = vec2(d.x, -d.y) * u_span.xy;
             way = length(way) > 1e-4 ? normalize(way) : vec2(1., 0.);
             at += a_who.y < .5 ? vec2(-way.y, way.x) * a_form.x * wide : a_form.xy * wide;
             v_uv = a_form.xy;
@@ -1218,7 +1235,9 @@
             v_path = a_form.w;
             v_id = a_who.x;
             float dim = mix(1., thick / wide, .9) * (.30 + .85 * smoothstep(-.9, .3, p.z));
-            v_rest = u_rest[id] * dim;
+            v_tip = smoothstep(0., .03, young);
+            float bud = a_who.y < .5 ? exp(-max(young, 0.) * 16.) * .9 : 0.;
+            v_rest = u_rest[id].rgb * dim * (1. + bud);
             v_fire = u_fire[id].rgb * dim * 1.5 * (1. - v_blur * .55);
             float run = u_fire[id].a * 1.15 - a_form.w;
             v_act = run < 0. ? exp(run * 30.) : exp(-run * 4.6) * .62 + exp(-run * 18.) * .5;
@@ -1231,7 +1250,8 @@
           uniform float u_now;
           varying vec2 v_uv, v_at;
           varying vec3 v_rest, v_fire;
-          varying float v_blur, v_kind, v_path, v_id, v_act;
+          varying float v_blur, v_kind, v_path, v_id, v_act, v_tip;
+          uniform float u_rim;
           float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
           float noise(vec2 p) {
             vec2 i = floor(p), f = fract(p);
@@ -1260,7 +1280,7 @@
               body = (1. - r) * (1. - r) * step(r, 1.) * 1.7;
             }
             vec3 color = rest * body + v_fire * act * body * 1.15 + vec3(.85, .95, 1.) * dot(v_fire, vec3(.33)) * pow(act, 4.) * body * .5;
-            float edge = 1. - smoothstep(.222, .272, length(v_at));
+            float edge = v_tip * (1. - smoothstep(u_rim * .816, u_rim, length(v_at)));
             gl_FragColor = vec4(min(color, vec3(1.)) * edge, 1.);
           }
         `;
@@ -1291,10 +1311,10 @@
           cellBuffer = gl.createBuffer();
           cellIndex = gl.createBuffer();
           at = {};
-          for (const name of ["resolution", "time", "mouse", "core", "minds", "hues", "scroll", "theme", "deep"]) {
+          for (const name of ["resolution", "time", "mouse", "core", "minds", "hues", "zoom", "scroll", "theme", "deep"]) {
             at[name] = gl.getUniformLocation(skyProgram, "u_" + name);
           }
-          if (cellProgram) for (const name of ["rest", "fire", "turn", "mid", "fit", "now", "pixel"]) at[name] = gl.getUniformLocation(cellProgram, "u_" + name);
+          if (cellProgram) for (const name of ["rest", "fire", "turn", "mid", "fit", "now", "pixel", "span", "rim"]) at[name] = gl.getUniformLocation(cellProgram, "u_" + name);
           return true;
         }
         if (!start()) {
@@ -1306,6 +1326,10 @@
         const mouse = { x: 0.5, y: 0.5, toX: 0.5, toY: 0.5 };
         let width = 1, height = 1, ratio = 1, core = { x: 0, y: 0 };
         let time = 8.4, last = 0, depth = 0, deep = 0, deepTo = 0, cells = [], bolts = [], lost = false, odd = false;
+        const smooth = (a, b, v) => {
+          const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
+          return t * t * (3 - 2 * t);
+        };
         const between = (a, b) => a + Math.random() * (b - a);
 
         const hues = [
@@ -1336,13 +1360,14 @@
         const spark = lamp(white);
         const mindData = new Float32Array(24);
         const hueData = new Float32Array(minds.flatMap((m) => m.color.map((c) => c / 255)));
-        let nextSpark = 8.6, nextThought = 9, copyEdge = 0;
+        const birth = 8.4;
+        let open = 0, openTo = 0, nextSpark = 8.6, nextThought = 9, copyEdge = 0;
         const later = [];
         const wait = (delay, run) => later.push({ at: time + delay, run });
 
         // ---- growing the tissue ----
         const DNA = 19;
-        const cellData = { rest: new Float32Array(60), fire: new Float32Array(80), turn: new Float32Array(4) };
+        const cellData = { rest: new Float32Array(80), fire: new Float32Array(80), turn: new Float32Array(4) };
         const norm = (v) => {
           const l = Math.hypot(...v) || 1;
           return v.map((x) => x / l);
@@ -1422,14 +1447,14 @@
             cell.reach = path + 0.1;
             cell.end = p;
           }
-          const count = small ? 9 : 13;
+          const count = small ? 13 : 18;
           for (let i = 0; i < count; i++) {
             const far = Math.sqrt(i / count) * 1.02, a = i * 2.39996 + 0.7;
             // The first cell is the large one in focus.
             cells.push(i
               ? { x: Math.cos(a) * far, y: Math.sin(a) * far, z: i % 3 === 1 ? between(0.1, 0.35) : between(-0.95, -0.25), r: between(0.06, 0.085) }
               : { x: 0.12, y: 0.06, z: 0.24, r: 0.115 });
-            Object.assign(cells[i], { color: minds[i % 8].color, fired: -9, light: [0, 0, 0] });
+            Object.assign(cells[i], { color: minds[i % 8].color, fired: -9, light: [0, 0, 0], grown: 0 });
           }
           cells.forEach((cell, i) => {
             const near = cells.map((c, j) => [Math.hypot(c.x - cell.x, c.y - cell.y, c.z - cell.z), j]).sort((p, q) => p[0] - q[0]);
@@ -1443,7 +1468,7 @@
             }
             axon(cell, cells[cell.to[0]], i);
             spot([cell.x, cell.y, cell.z], cell.r * 1.35, 0, i, 1);
-            cell.color.forEach((c, k) => (cellData.rest[i * 3 + k] = [0.05, 0.25, 0.38][k] + (c / 255) * [0.13, 0.13, 0.16][k]));
+            cell.color.forEach((c, k) => (cellData.rest[i * 4 + k] = [0.05, 0.25, 0.38][k] + (c / 255) * [0.13, 0.13, 0.16][k]));
           });
           // Two backbones and the pairs between them.
           const turns = 5.2, long = 2.7, steps = small ? 120 : 200, pairs = 54;
@@ -1457,7 +1482,7 @@
             spot(a, 0.021, u * long, DNA, 2);
             spot(b, 0.021, u * long, DNA, 2);
           }
-          cellData.rest.set([0.34, 0.27, 0.2], DNA * 3);
+          cellData.rest.set([0.34, 0.27, 0.2], DNA * 4);
           strand.fired = -9;
           cellCount = index.length;
           upload = () => {
@@ -1468,7 +1493,7 @@
           };
           upload();
         }
-        const strand = { fired: -9, light: [0, 0, 0] };
+        const strand = { fired: -9, light: [0, 0, 0], grown: 0 };
         let upload = () => {};
 
         function resize() {
@@ -1492,48 +1517,67 @@
         // Bright at the top, quiet behind the text further down.
         function scrolled() {
           const way = Math.min(1, scrollY / Math.max(1, innerHeight * 0.8));
+          // Going down the page leads into the hole.
+          openTo = calm.matches ? 0 : smooth(0, 1, scrollY / Math.max(1, innerHeight * 1.05));
           depth = Math.min(1.35, (scrollY / Math.max(1, root.scrollHeight - innerHeight)) * 1.65);
-          holder.style.opacity = deepTo ? 1 : (1 - way * 0.8).toFixed(3);
+          holder.style.opacity = deepTo ? 1 : (1 - way * (calm.matches ? 0.8 : 0.5)).toFixed(3);
         }
 
         // ---- the shared memory ----
         // A cell fires: the current runs through its branches, jumps the gap and wakes the next cell.
         function fire(i, color, strength) {
           const cell = cells[i];
-          if (time - cell.fired < 0.7) return;
+          if (!cell || cell.grown < 0.12 || time - cell.fired < 0.7) return;
           cell.fired = time;
           cell.light = color.map((c) => (c / 255) * strength);
           if (strength < 0.35) return;
           wait(cell.reach / 1.15, () => {
             const goal = cells[cell.to[0]];
+            if (cell.grown < cell.reach || goal.grown < 0.12) return;
             bolts.push({ a: cell.end, b: [goal.x, goal.y, goal.z], color, born: time, life: between(0.22, 0.4), power: strength });
             fire(cell.to[0], color, strength * 0.84);
           });
           if (strength > 0.7) wait(cell.reach / 1.5, () => {
             const goal = cells[cell.to[1]];
+            if (cell.grown < 0.8 || goal.grown < 0.12) return;
             bolts.push({ a: [cell.x, cell.y, cell.z], b: [goal.x, goal.y, goal.z], color, born: time, life: between(0.14, 0.26), power: strength * 0.7 });
             fire(cell.to[1], color, strength * 0.7);
           });
         }
 
+        const anyCell = () => {
+          const awake = cells.filter((c) => c.grown > 0.12);
+          return cells.indexOf(awake[Math.floor(Math.random() * awake.length)]);
+        };
         // A model thinks: it lights up, and somewhere in the tissue its thought begins.
         function think(mind) {
           mind.glow = 1;
-          fire(Math.floor(Math.random() * cells.length), mind.color, 1);
+          fire(anyCell(), mind.color, 1);
         }
 
         function middle() {
           const short = Math.min(width, height);
+          const half = [width / 2 / short, height / 2 / short];
+          const far = Math.max(...half) / 0.92;
+          const blend = (a, b) => a * Math.pow(b / a, open);
           return {
             short,
-            x: width / 2 + (core.x + (mouse.x - 0.5) * 0.055) * short,
-            y: height / 2 - (core.y - (mouse.y - 0.5) * 0.038) * short
+            zoom: blend(1, Math.hypot(...half) / 0.22),
+            span: [blend(0.255, Math.max(half[0] / 0.92, far * 0.75)), blend(0.255, Math.max(half[1] / 0.92, far * 0.75)), blend(0.255, 0.52)],
+            x: width / 2 + (core.x * (1 - open) + (mouse.x - 0.5) * 0.055) * short,
+            y: height / 2 - (core.y * (1 - open) - (mouse.y - 0.5) * 0.038) * short
           };
         }
-        const smooth = (a, b, v) => {
-          const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
-          return t * t * (3 - 2 * t);
-        };
+        // Left alone, the tissue needs about two minutes. Scrolling brings it out at once.
+        function growAll() {
+          const age = time - birth;
+          const size = (start, speed) => {
+            const slow = calm.matches ? 4 : Math.max(0, Math.min(4, (age - start) * speed));
+            return slow + Math.max(0, 1.5 - slow) * open + Math.max(0, 2.5 - slow) * open ** 3;
+          };
+          cells.forEach((c, i) => (c.grown = size(i ? 6 + i * 5.5 : -3, 0.019)));
+          strand.grown = size(28, 0.016);
+        }
         function place(mid) {
           // It sways instead of turning, so the large cell stays in focus.
           const spin = Math.sin(time * 0.11) * 0.42 + (mouse.x - 0.5) * 0.5, tip = 0.1 + Math.sin(time * 0.083) * 0.16 + (mouse.y - 0.5) * 0.35;
@@ -1542,16 +1586,16 @@
           mid.show = ([px, py, pz]) => {
             const x = px * cs - pz * sn, z1 = px * sn + pz * cs;
             const y = py * ct - z1 * st, z = py * st + z1 * ct;
-            const scale = (mid.short * 0.255 * 3.4) / (3.4 - z * 0.8);
-            return [mid.x + x * scale, mid.y + y * scale];
+            const scale = (mid.short * 3.4) / (3.4 - z * 0.8);
+            return [mid.x + x * scale * mid.span[0], mid.y + y * scale * mid.span[1]];
           };
           for (const c of cells) [c.sx, c.sy] = mid.show([c.x, c.y, c.z]);
           minds.forEach((m, i) => {
             const a = m.angle + time * m.speed * (1 + deep * 0.6);
             const u = Math.cos(a), v = Math.sin(a) * Math.cos(m.lean), z = Math.sin(a) * Math.sin(m.lean);
             const x = (u * Math.cos(m.turn) - v * Math.sin(m.turn)) * m.size, y = (u * Math.sin(m.turn) + v * Math.cos(m.turn)) * m.size;
-            m.sx = mid.x + x * mid.short;
-            m.sy = mid.y + y * mid.short;
+            m.sx = mid.x + x * mid.short * mid.zoom;
+            m.sy = mid.y + y * mid.short * mid.zoom;
             m.near = (z + 1) / 2;
             // Behind the hole there is nothing to see.
             m.seen = z < 0 ? smooth(0.26, 0.31, Math.hypot(x, y)) : 1;
@@ -1575,7 +1619,7 @@
           // The current jumps: a new jagged path in every frame.
           ctx.save();
           ctx.beginPath();
-          ctx.arc(mid.x, mid.y, mid.short * 0.256, 0, Math.PI * 2);
+          ctx.arc(mid.x, mid.y, mid.short * 0.256 * mid.zoom, 0, Math.PI * 2);
           ctx.clip();
           ctx.lineJoin = "round";
           for (const bolt of bolts) {
@@ -1648,8 +1692,8 @@
           bolts = bolts.filter((b) => time - b.born < b.life);
           // Tissue is never quite silent.
           if (time > nextSpark) {
-            const i = Math.floor(Math.random() * cells.length);
-            fire(i, cells[i].color, 0.5);
+            const i = anyCell();
+            if (i >= 0) fire(i, cells[i].color, 0.5);
             if (Math.random() < 0.2 && time - strand.fired > 4) {
               strand.fired = time;
               strand.light = [0.55, 0.42, 0.24];
@@ -1662,6 +1706,7 @@
         function draw() {
           if (lost) return;
           const mid = middle();
+          growAll();
           place(mid);
           gl.disable(gl.BLEND);
           gl.useProgram(skyProgram);
@@ -1670,12 +1715,13 @@
           const corner = gl.getAttribLocation(skyProgram, "a");
           gl.enableVertexAttribArray(corner);
           gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
+          gl.uniform1f(at.zoom, mid.zoom);
           gl.uniform3fv(at.minds, mindData);
           gl.uniform3fv(at.hues, hueData);
           gl.uniform2f(at.resolution, sky.width, sky.height);
           gl.uniform1f(at.time, time);
           gl.uniform2f(at.mouse, mouse.x, 1 - mouse.y);
-          gl.uniform2f(at.core, core.x, core.y);
+          gl.uniform2f(at.core, core.x * (1 - open), core.y * (1 - open));
           gl.uniform1f(at.scroll, depth);
           gl.uniform1f(at.theme, 0);
           gl.uniform1f(at.deep, deep);
@@ -1696,7 +1742,11 @@
           }
           cells.forEach((c, i) => cellData.fire.set([...c.light, time - c.fired], i * 4));
           cellData.fire.set([...strand.light, (time - strand.fired) * 1.2], DNA * 4);
-          gl.uniform3fv(at.rest, cellData.rest);
+          cells.forEach((c, i) => (cellData.rest[i * 4 + 3] = c.grown));
+          cellData.rest[DNA * 4 + 3] = strand.grown;
+          gl.uniform4fv(at.rest, cellData.rest);
+          gl.uniform3f(at.span, mid.span[0], mid.span[1], mid.span[2]);
+          gl.uniform1f(at.rim, 0.272 * mid.zoom);
           gl.uniform4fv(at.fire, cellData.fire);
           gl.uniform4fv(at.turn, cellData.turn);
           gl.uniform2f(at.mid, (mid.x - width / 2) / mid.short, (height / 2 - mid.y) / mid.short);
@@ -1720,6 +1770,7 @@
           mouse.x += (mouse.toX - mouse.x) * ease;
           mouse.y += (mouse.toY - mouse.y) * ease;
           deep += (deepTo - deep) * ease;
+          open += (openTo - open) * (1 - Math.exp(-5 * step));
           draw();
         }
 
@@ -1750,7 +1801,8 @@
           if (calm.matches) return;
           // The cell nearest to the click answers.
           const way = (c) => Math.hypot(c.sx - event.clientX, c.sy - event.clientY);
-          fire(cells.indexOf(cells.reduce((a, b) => (way(b) < way(a) ? b : a))), white, 1);
+          const awake = cells.filter((c) => c.grown > 0.12);
+          if (awake.length) fire(cells.indexOf(awake.reduce((a, b) => (way(b) < way(a) ? b : a))), white, 1);
         });
         addEventListener("scroll", scrolled, { passive: true });
         addEventListener("resize", resize, { passive: true });
