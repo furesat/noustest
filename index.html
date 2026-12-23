@@ -8,12 +8,6 @@
       name="description"
       content="Modeller değişir, NOUS hafızası kalır. Yerel öncelikli, modelden bağımsız hafıza katmanı ve çoklu yapay zeka orkestrasyonu."
     />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
     <style>
       :root {
         --bg: #090b0f;
@@ -34,6 +28,15 @@
 
       html {
         scroll-behavior: smooth;
+      }
+
+      section[id] {
+        scroll-margin-top: 84px;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent-2);
+        outline-offset: 3px;
       }
 
       body {
@@ -119,6 +122,8 @@
         color: var(--muted);
         font-family: "JetBrains Mono", monospace;
         font-size: 0.78rem;
+        min-width: 44px;
+        min-height: 44px;
         padding: 5px 11px;
         border-radius: 999px;
         cursor: pointer;
@@ -274,6 +279,65 @@
         color: #cfe0ff;
       }
 
+      .localized-inline,
+      .localized-block {
+        display: none;
+      }
+
+      html[lang="tr"] .localized-inline[lang="tr"],
+      html[lang="de"] .localized-inline[lang="de"] {
+        display: inline;
+      }
+
+      html[lang="tr"] .localized-block[lang="tr"],
+      html[lang="de"] .localized-block[lang="de"] {
+        display: block;
+      }
+
+      .experience-layout {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 36px;
+        align-items: start;
+      }
+
+      .experience-points {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border-top: 1px solid var(--border);
+      }
+
+      .experience-points li {
+        padding: 16px 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .experience-points strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      .experience-points span {
+        color: var(--muted);
+        font-size: 0.94rem;
+      }
+
+      .faq-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .faq-list summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      .faq-list p {
+        margin: 14px 0 0;
+        color: var(--muted);
+      }
+
       footer {
         border-top: 1px solid var(--border);
         padding: 36px 0;
@@ -288,15 +352,75 @@
         gap: 12px;
       }
 
-      @media (max-width: 900px) {
+      .menu-toggle {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--bg-elev);
+        color: var(--text);
+        font: inherit;
+        cursor: pointer;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .hero {
+          padding: 64px 0 48px;
+        }
+      }
+
+      @media (max-width: 1080px) {
         .grid-3,
         .grid-4,
-        .deploy-box {
+        .deploy-box,
+        .experience-layout {
           grid-template-columns: 1fr;
+        }
+
+        .nav {
+          position: relative;
+        }
+
+        .menu-toggle {
+          display: inline-flex;
         }
 
         nav {
           display: none;
+        }
+
+        .nav.nav-open nav {
+          position: absolute;
+          top: 100%;
+          left: -24px;
+          right: -24px;
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 0;
+          padding: 8px 24px 16px;
+          background: var(--bg-elev);
+          border-bottom: 1px solid var(--border);
+        }
+
+        nav a {
+          padding: 10px 0;
         }
       }
     </style>
@@ -308,12 +432,16 @@
           <span class="brand-dot" aria-hidden="true"></span>
           <span>NOUS</span>
         </a>
-        <nav aria-label="Primary">
+        <nav id="primary-nav" aria-label="Ana menü">
           <a href="#features" data-i18n="navFeatures">Özellikler</a>
+          <a href="#experience"><span class="localized-inline" lang="tr">Uygulama</span><span class="localized-inline" lang="de">Einblick</span></a>
+          <a href="#workflow" data-i18n="navWorkflow">İş Akışı</a>
           <a href="#architecture" data-i18n="navArchitecture">Mimari</a>
-          <a href="#deploy" data-i18n="navDeploy">Netlify</a>
+          <a href="#privacy" data-i18n="navPrivacy">Veri ve Kontrol</a>
+          <a href="#faq" data-i18n="navFaq">Sık Sorulanlar</a>
         </nav>
-        <div class="lang-switch" role="group" aria-label="Language">
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-i18n="menuOpen">Menü</button>
+        <div class="lang-switch" role="group" aria-label="Dil seçimi">
           <button class="lang-btn active" type="button" data-lang="tr">TR</button>
           <button class="lang-btn" type="button" data-lang="de">DE</button>
         </div>
@@ -331,7 +459,7 @@
           </p>
           <div class="actions">
             <a class="btn btn-primary" href="#features" data-i18n="ctaPrimary">Özellikleri İncele</a>
-            <a class="btn btn-secondary" href="#deploy" data-i18n="ctaSecondary">Dağıtım Notları</a>
+            <a class="btn btn-secondary" href="#faq" data-i18n="ctaSecondary">Sık Sorulanlar</a>
           </div>
         </div>
       </section>
@@ -364,6 +492,41 @@
               </p>
             </article>
           </div>
+        </div>
+      </section>
+
+      <section id="experience">
+        <div class="wrap experience-layout">
+          <div>
+            <div class="eyebrow">
+              <span class="localized-inline" lang="tr">NOUS’a yakından bakış</span>
+              <span class="localized-inline" lang="de">NOUS im Überblick</span>
+            </div>
+            <h2>
+              <span class="localized-block" lang="tr">Tek grup sohbeti, ortak çalışma hafızası.</span>
+              <span class="localized-block" lang="de">Ein Gruppenchat, ein gemeinsamer Arbeitskontext.</span>
+            </h2>
+            <p class="lead">
+              <span class="localized-block" lang="tr">NOUS; Mac uygulamasında birden fazla modeli aynı sohbet akışında buluşturur ve proje hafızasını bu çalışmanın ortak zemini olarak kullanır.</span>
+              <span class="localized-block" lang="de">NOUS bringt mehrere Modelle in der Mac-App in einem gemeinsamen Chat zusammen und nutzt das Projektgedächtnis als gemeinsame Grundlage.</span>
+            </p>
+          </div>
+          <ul class="experience-points">
+            <li>
+              <strong><span class="localized-inline" lang="tr">Birlikte çalışan modeller</span><span class="localized-inline" lang="de">Modelle im gemeinsamen Chat</span></strong>
+              <span>Sol · Astra · Terra · Oto · Opus · Sonnet · Copilot · Gemini</span>
+            </li>
+            <li>
+              <strong><span class="localized-inline" lang="tr">Ortak hafıza</span><span class="localized-inline" lang="de">Gemeinsames Gedächtnis</span></strong>
+              <span class="localized-inline" lang="tr">Konuşmalar ve proje bilgisi için süreklilik sağlayan ortak katman.</span>
+              <span class="localized-inline" lang="de">Eine gemeinsame Ebene für Kontinuität bei Gesprächen und Projektwissen.</span>
+            </li>
+            <li>
+              <strong><span class="localized-inline" lang="tr">Mac uygulaması</span><span class="localized-inline" lang="de">Mac-App</span></strong>
+              <span class="localized-inline" lang="tr">NOUS’un güncel ana yolu yerel Mac uygulamasıdır.</span>
+              <span class="localized-inline" lang="de">Der aktuelle Hauptweg von NOUS ist die native Mac-App.</span>
+            </li>
+          </ul>
         </div>
       </section>
 
@@ -400,41 +563,82 @@
         </div>
       </section>
 
-      <section id="deploy">
+      <section id="workflow">
         <div class="wrap">
           <div class="section-head">
-            <h2 data-i18n="deployTitle">Netlify Yayınına Hazır</h2>
-            <p data-i18n="deployLead">
-              Statik yapı tek bir index.html dosyası ve kök dizindeki netlify.toml ile ek derleme adımı
-              gerektirmeden yayınlanır.
+            <h2 data-i18n="workflowTitle">Bağlamdan sürekliliğe</h2>
+            <p data-i18n="workflowLead">
+              NOUS yaklaşımı, proje bilgisini oturumlar ve araçlar arasında düzenli biçimde taşımaya odaklanır.
             </p>
           </div>
-          <div class="deploy-box">
-            <div class="card">
-              <h3 data-i18n="deployBoxTitle">Sıfır Derleme, Güvenlik Başlıkları</h3>
-              <p data-i18n="deployBoxBody">
-                Git deposunu Netlify'a bağladığınızda publish = "." ayarıyla doğrudan yayınlanır.
-                X-Content-Type-Options, X-Frame-Options, Referrer-Policy ve Permissions-Policy başlıkları tanımlıdır.
-              </p>
-            </div>
-            <pre><code>[build]
-  publish = "."
-
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Content-Type-Options = "nosniff"
-    X-Frame-Options = "DENY"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
-
-[[headers]]
-  for = "/*.html"
-  [headers.values]
-    Cache-Control = "public, max-age=0, must-revalidate"</code></pre>
+          <div class="grid-3">
+            <article class="card">
+              <span class="step-num">01</span>
+              <h3 data-i18n="w1Title">Önemliyi kaydet</h3>
+              <p data-i18n="w1Body">Kararları, öğrenilenleri ve tekrar kullanılacak proje bilgisini belirgin hale getir.</p>
+            </article>
+            <article class="card">
+              <span class="step-num">02</span>
+              <h3 data-i18n="w2Title">İlgili bağlamı getir</h3>
+              <p data-i18n="w2Body">Yeni bir iş başlarken geçmişteki ilgili notları ve bağlantıları kullan.</p>
+            </article>
+            <article class="card">
+              <span class="step-num">03</span>
+              <h3 data-i18n="w3Title">Modeller arasında sürdür</h3>
+              <p data-i18n="w3Body">Çalışma bağlamını tek bir model oturumuna bağımlı bırakmadan devam ettir.</p>
+            </article>
           </div>
         </div>
       </section>
+
+      <section id="privacy">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 data-i18n="privacyTitle">Kontrol sizde kalsın</h2>
+            <p data-i18n="privacyLead">
+              Yerel öncelikli ve sağlayıcıdan bağımsız yaklaşım; proje hafızasının nasıl yönetileceğini düşünmenin temelidir.
+            </p>
+          </div>
+          <div class="grid-3">
+            <article class="card">
+              <h3 data-i18n="p1Title">Yerel öncelik</h3>
+              <p data-i18n="p1Body">Hassas bağlam için kullanılan depolama ve araçların nerede çalıştığını değerlendirin.</p>
+            </article>
+            <article class="card">
+              <h3 data-i18n="p2Title">Sağlayıcı seçimi</h3>
+              <p data-i18n="p2Body">NOUS'un hafıza yaklaşımını kullandığınız model ve servislerden ayrı düşünün.</p>
+            </article>
+            <article class="card">
+              <h3 data-i18n="p3Title">Açık sınırlar</h3>
+              <p data-i18n="p3Body">Verinin hangi entegrasyonla işlendiğini ve ilgili servisin politikasını ayrıca kontrol edin.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 data-i18n="faqTitle">Sık sorulanlar</h2>
+            <p data-i18n="faqLead">NOUS'un rolüne ve çalışma biçimine dair kısa yanıtlar.</p>
+          </div>
+          <div class="faq-list">
+            <details class="card">
+              <summary data-i18n="q1">NOUS bir yapay zeka modeli mi?</summary>
+              <p data-i18n="a1">Hayır. NOUS; modeller arasında proje bağlamı, kararlar ve çalışma geçmişi için süreklilik sağlamayı amaçlayan bir hafıza ve orkestrasyon yaklaşımıdır.</p>
+            </details>
+            <details class="card">
+              <summary data-i18n="q2">NOUS belirli bir sağlayıcıya bağlı mı?</summary>
+              <p data-i18n="a2">Temel hedef sağlayıcıdan bağımsız çalışmaktır. Kullanılabilir modeller ve entegrasyonlar kurulumunuza bağlıdır.</p>
+            </details>
+            <details class="card">
+              <summary data-i18n="q3">Proje verilerim nerede saklanır?</summary>
+              <p data-i18n="a3">Bu, kullandığınız NOUS kurulumuna ve bağlı araçlara göre değişir. Yerel depolama, model ve servis ayarlarınızı ayrıca inceleyin.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
     </main>
 
     <footer>
@@ -447,15 +651,47 @@
     <script>
       const translations = {
         tr: {
+          pageTitle: "NOUS — Yerel Hafıza ve Çoklu Yapay Zeka Mimarisi",
+          pageDescription: "Modeller değişir, NOUS hafızası kalır. Yerel öncelikli, modelden bağımsız hafıza katmanı ve çoklu yapay zeka orkestrasyonu.",
+          navLabel: "Ana menü",
+          languageLabel: "Dil seçimi",
           navFeatures: "Özellikler",
+          navWorkflow: "İş Akışı",
           navArchitecture: "Mimari",
-          navDeploy: "Netlify",
+          navPrivacy: "Veri ve Kontrol",
+          navFaq: "Sık Sorulanlar",
+          menuOpen: "Menü",
+          menuClose: "Menüyü kapat",
+          workflowTitle: "Bağlamdan sürekliliğe",
+          workflowLead: "NOUS yaklaşımı, proje bilgisini oturumlar ve araçlar arasında düzenli biçimde taşımaya odaklanır.",
+          w1Title: "Önemliyi kaydet",
+          w1Body: "Kararları, öğrenilenleri ve tekrar kullanılacak proje bilgisini belirgin hale getir.",
+          w2Title: "İlgili bağlamı getir",
+          w2Body: "Yeni bir iş başlarken geçmişteki ilgili notları ve bağlantıları kullan.",
+          w3Title: "Modeller arasında sürdür",
+          w3Body: "Çalışma bağlamını tek bir model oturumuna bağımlı bırakmadan devam ettir.",
+          privacyTitle: "Kontrol sizde kalsın",
+          privacyLead: "Yerel öncelikli ve sağlayıcıdan bağımsız yaklaşım; proje hafızasının nasıl yönetileceğini düşünmenin temelidir.",
+          p1Title: "Yerel öncelik",
+          p1Body: "Hassas bağlam için kullanılan depolama ve araçların nerede çalıştığını değerlendirin.",
+          p2Title: "Sağlayıcı seçimi",
+          p2Body: "NOUS'un hafıza yaklaşımını kullandığınız model ve servislerden ayrı düşünün.",
+          p3Title: "Açık sınırlar",
+          p3Body: "Verinin hangi entegrasyonla işlendiğini ve ilgili servisin politikasını ayrıca kontrol edin.",
+          faqTitle: "Sık sorulanlar",
+          faqLead: "NOUS'un rolüne ve çalışma biçimine dair kısa yanıtlar.",
+          q1: "NOUS bir yapay zeka modeli mi?",
+          a1: "Hayır. NOUS; modeller arasında proje bağlamı, kararlar ve çalışma geçmişi için süreklilik sağlamayı amaçlayan bir hafıza ve orkestrasyon yaklaşımıdır.",
+          q2: "NOUS belirli bir sağlayıcıya bağlı mı?",
+          a2: "Temel hedef sağlayıcıdan bağımsız çalışmaktır. Kullanılabilir modeller ve entegrasyonlar kurulumunuza bağlıdır.",
+          q3: "Proje verilerim nerede saklanır?",
+          a3: "Bu, kullandığınız NOUS kurulumuna ve bağlı araçlara göre değişir. Yerel depolama, model ve servis ayarlarınızı ayrıca inceleyin.",
           eyebrow: "YEREL HAFIZA VE ÇOKLU YAPAY ZEKA",
           heroTitle: "Modeller değişir, NOUS hafızası kalır.",
           heroLead:
             "NOUS, bağlamı, kararları ve çalışma geçmişini tek bir sağlayıcıya kilitlenmeden saklayan, çoklu model iş akışlarını ortak bir zeminde buluşturan hafıza mimarisidir.",
           ctaPrimary: "Özellikleri İncele",
-          ctaSecondary: "Dağıtım Notları",
+          ctaSecondary: "Sık Sorulanlar",
           featuresTitle: "Temel Özellikler",
           featuresLead:
             "Tek bir modele bağlı kalmadan uzun vadeli mühendislik ve operasyon sürekliliği sağlar.",
@@ -476,24 +712,50 @@
           s3Body: "Çoklu model ve araç entegrasyonu.",
           s4Title: "Süreklilik",
           s4Body: "Oturumlar arası tutarlı bağlam.",
-          deployTitle: "Netlify Yayınına Hazır",
-          deployLead:
-            "Statik yapı tek bir index.html dosyası ve kök dizindeki netlify.toml ile ek derleme adımı gerektirmeden yayınlanır.",
-          deployBoxTitle: "Sıfır Derleme, Güvenlik Başlıkları",
-          deployBoxBody:
-            "Git deposunu Netlify'a bağladığınızda publish = \".\" ayarıyla doğrudan yayınlanır. X-Content-Type-Options, X-Frame-Options, Referrer-Policy ve Permissions-Policy başlıkları tanımlıdır.",
           footerNote: "Türkçe ve Almanca destekli statik tanıtım sayfası"
         },
         de: {
+          pageTitle: "NOUS — Lokales Gedächtnis und Multi-KI-Architektur",
+          pageDescription: "Modelle wechseln, NOUS bleibt. Eine lokal orientierte, modellunabhängige Gedächtnisschicht für die Orchestrierung mehrerer KI-Modelle.",
+          navLabel: "Hauptnavigation",
+          languageLabel: "Sprachauswahl",
           navFeatures: "Funktionen",
+          navWorkflow: "Ablauf",
           navArchitecture: "Architektur",
-          navDeploy: "Netlify",
+          navPrivacy: "Daten & Kontrolle",
+          navFaq: "FAQ",
+          menuOpen: "Menü",
+          menuClose: "Menü schließen",
+          workflowTitle: "Vom Kontext zur Kontinuität",
+          workflowLead: "NOUS konzentriert sich darauf, Projektwissen strukturiert über Sitzungen und Tools hinweg verfügbar zu halten.",
+          w1Title: "Wichtiges festhalten",
+          w1Body: "Entscheidungen, Erkenntnisse und wiederverwendbares Projektwissen sichtbar machen.",
+          w2Title: "Relevanten Kontext abrufen",
+          w2Body: "Bei neuen Aufgaben passende frühere Notizen und Verknüpfungen nutzen.",
+          w3Title: "Modellübergreifend fortfahren",
+          w3Body: "Den Arbeitskontext fortführen, ohne ihn an eine einzelne Modellsitzung zu binden.",
+          privacyTitle: "Die Kontrolle behalten",
+          privacyLead: "Lokal orientiertes und anbieterunabhängiges Denken bildet die Grundlage für den bewussten Umgang mit Projekterinnerungen.",
+          p1Title: "Lokal zuerst",
+          p1Body: "Prüfen Sie, wo der Speicher und die Tools für sensible Kontexte ausgeführt werden.",
+          p2Title: "Anbieterwahl",
+          p2Body: "Betrachten Sie den NOUS-Speicheransatz getrennt von den verwendeten Modellen und Diensten.",
+          p3Title: "Klare Grenzen",
+          p3Body: "Prüfen Sie, über welche Integration Daten verarbeitet werden und welche Richtlinien für den Dienst gelten.",
+          faqTitle: "Häufige Fragen",
+          faqLead: "Kurze Antworten zur Rolle und Funktionsweise von NOUS.",
+          q1: "Ist NOUS ein KI-Modell?",
+          a1: "Nein. NOUS ist ein Speicher- und Orchestrierungsansatz, der Kontinuität für Projektkontext, Entscheidungen und Arbeitsverlauf über Modelle hinweg ermöglichen soll.",
+          q2: "Ist NOUS an einen bestimmten Anbieter gebunden?",
+          a2: "Das grundlegende Ziel ist Anbieterunabhängigkeit. Verfügbare Modelle und Integrationen hängen von Ihrer Einrichtung ab.",
+          q3: "Wo werden meine Projektdaten gespeichert?",
+          a3: "Das hängt von Ihrer NOUS-Installation und den verbundenen Tools ab. Prüfen Sie die Einstellungen für lokalen Speicher, Modelle und Dienste separat.",
           eyebrow: "LOKALER SPEICHER UND MULTI-KI",
           heroTitle: "Modelle wechseln, NOUS bleibt.",
           heroLead:
             "NOUS ist eine Speicherarchitektur, die Kontext, Entscheidungen und Verlauf ohne Anbieterbindung sichert und Multi-Modell-Workflows auf einer gemeinsamen Basis vereint.",
           ctaPrimary: "Funktionen ansehen",
-          ctaSecondary: "Deployment-Hinweise",
+          ctaSecondary: "Häufige Fragen",
           featuresTitle: "Kernfunktionen",
           featuresLead:
             "Sorgt für langfristige Kontinuität in Engineering und Betrieb ohne Abhängigkeit von einem Modell.",
@@ -514,22 +776,32 @@
           s3Body: "Multi-Modell- und Tool-Integration.",
           s4Title: "Kontinuität",
           s4Body: "Konsistenter Kontext über Sitzungen hinweg.",
-          deployTitle: "Bereit für Netlify",
-          deployLead:
-            "Die statische Struktur wird mit index.html und netlify.toml im Stammverzeichnis ohne Build-Schritt veröffentlicht.",
-          deployBoxTitle: "Kein Build, Sicherheits-Header",
-          deployBoxBody:
-            "Nach dem Verbinden mit Netlify wird direkt über publish = \".\" ausgeliefert. X-Content-Type-Options, X-Frame-Options, Referrer-Policy und Permissions-Policy sind gesetzt.",
           footerNote: "Statische Landingpage mit Deutsch- und Türkisch-Umschalter"
         }
       };
 
       const buttons = document.querySelectorAll(".lang-btn");
       const nodes = document.querySelectorAll("[data-i18n]");
+      const menuToggle = document.querySelector(".menu-toggle");
+      const nav = document.querySelector("#primary-nav");
+      const navContainer = document.querySelector(".nav");
+      const languageSwitch = document.querySelector(".lang-switch");
+      const descriptionMeta = document.querySelector('meta[name="description"]');
 
-      function setLang(lang) {
+      function setMenuOpen(isOpen) {
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+        navContainer.classList.toggle("nav-open", isOpen);
+        const lang = document.documentElement.lang;
+        menuToggle.textContent = translations[lang][isOpen ? "menuClose" : "menuOpen"];
+      }
+
+      function setLang(lang, persist = false) {
         const dict = translations[lang] || translations.tr;
         document.documentElement.lang = lang;
+        document.title = dict.pageTitle;
+        descriptionMeta.setAttribute("content", dict.pageDescription);
+        nav.setAttribute("aria-label", dict.navLabel);
+        languageSwitch.setAttribute("aria-label", dict.languageLabel);
         nodes.forEach((el) => {
           const key = el.getAttribute("data-i18n");
           if (dict[key]) el.textContent = dict[key];
@@ -537,10 +809,63 @@
         buttons.forEach((btn) => {
           btn.classList.toggle("active", btn.dataset.lang === lang);
         });
+        setMenuOpen(menuToggle.getAttribute("aria-expanded") === "true");
+        if (persist) {
+          try {
+            localStorage.setItem("nous-language", lang);
+          } catch (error) {
+            console.warn("NOUS language preference could not be saved.", error);
+          }
+        }
       }
 
+      function getPreferredLanguage() {
+        try {
+          const saved = localStorage.getItem("nous-language");
+          if (saved === "tr" || saved === "de") return saved;
+        } catch (error) {
+          console.warn("NOUS language preference could not be read.", error);
+        }
+        return navigator.language.toLowerCase().startsWith("de") ? "de" : "tr";
+      }
+
+      setLang(getPreferredLanguage());
+
       buttons.forEach((btn) => {
-        btn.addEventListener("click", () => setLang(btn.dataset.lang));
+        btn.addEventListener("click", () => setLang(btn.dataset.lang, true));
+      });
+
+      menuToggle.addEventListener("click", () => {
+        setMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true");
+      });
+
+      nav.addEventListener("click", (event) => {
+        if (event.target.closest("a")) {
+          setMenuOpen(false);
+        }
+      });
+
+      document.addEventListener("click", (event) => {
+        if (
+          menuToggle.getAttribute("aria-expanded") === "true" &&
+          event.target instanceof Node &&
+          !navContainer.contains(event.target)
+        ) {
+          setMenuOpen(false);
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        if (window.innerWidth > 1080) {
+          setMenuOpen(false);
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
+          setMenuOpen(false);
+          menuToggle.focus();
+        }
       });
     </script>
   </body>
