@@ -1,6 +1,8 @@
 # noustest
 
-Singra'nın Türkçe ve Almanca ana sayfası. Derleme yok; dosyalar olduğu gibi yayınlanır.
+**Bana yapay zekâ tekilliğini hissettir**
+
+Singra'nın (24 Aralık 2026'ya kadar NOUS) Türkçe ve Almanca ana sayfası. Derleme yok; dosyalar olduğu gibi yayınlanır.
 
 Sayfa tek bir düşüştür: kaydırdıkça kara deliğe yaklaşılır, ufuk geçilir, geride kalan evren tek bir noktaya küçülür. İki iplik (insan ve makine) o noktada birleşir ve nokta yazı imlecine dönüşür.
 
@@ -10,5 +12,5 @@ Sayfa tek bir düşüştür: kaydırdıkça kara deliğe yaklaşılır, ufuk ge�
 - `scene.js`: sahne. `WAY` tablosu kameranın her duraktaki yerini, açısını ve ışığını tutar; her sütun sayfadaki bir `data-stop` bölümüdür.
 - `style.css`: tek yazı karakteri (Jost), siyah zemin, kart ve kutu yok.
 - `still.jpg`, `still-tall.jpg`: WebGL yoksa veya "hareketi azalt" açıksa gösterilen sabit resim. Sahne değişirse yenilenmeli.
-- `logo.svg`: logo. Ortadaki ışık insan; her halka bir öncekinden doğar, büyür ve soğur, hepsi aynı noktaya değer. `icon.svg` (sekme) ve `icon.png` (iPhone ana ekranı) daha az halkalı sade hâlidir.
+- `logo.svg`: logo. Ortadaki ışık insan; her halka bir öncekinden doğar, büyür ve soğur, hepsi aynı noktaya değer. `icon.svg` (sekme) ve `icon.png` (iPhone ana ekranı) daha az halkalı sade hâlidir. Bütün hâlleri uygulama deposunda, `nous/brand/` içinde.
 - `fonts/`: Jost, SIL Open Font License (`OFL.txt`). Dışarıdan yazı tipi yüklenmez.
