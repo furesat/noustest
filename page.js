@@ -1,4 +1,4 @@
-// Turkish stands in the page itself; German is swapped in here.
+// German is the default; Turkish translations are stored in the markup.
 (() => {
   "use strict";
   const de = {
@@ -34,11 +34,11 @@
     features: "Funktionen"
   };
   const head = {
-    tr: [document.title, document.querySelector('meta[name="description"]').content],
+    tr: ["Singra: çok zekâ, tek akıl", "Singra, farklı yapay zekâları ve seni aynı sohbette, aynı hafızada buluşturur. Kendi Mac'inde çalışır."],
     de: ["Singra: viele Intelligenzen, ein Geist", de.lead]
   };
   const nodes = [...document.querySelectorAll("[data-t]")];
-  const tr = Object.fromEntries(nodes.map((node) => [node.dataset.t, node.textContent]));
+  const tr = Object.fromEntries(nodes.map((node) => [node.dataset.t, node.dataset.tr]));
   const button = document.querySelector(".tongue");
 
   function speak(lang) {
@@ -50,9 +50,11 @@
     // The button offers the other language, in that language.
     button.textContent = lang === "de" ? "Türkçe" : "Deutsch";
     button.lang = lang === "de" ? "tr" : "de";
+    button.setAttribute("aria-label", button.textContent);
+    button.title = button.textContent;
   }
 
-  let lang = navigator.language.toLowerCase().startsWith("de") ? "de" : "tr";
+  let lang = "de";
   try {
     lang = localStorage.getItem("singra-language") || lang;
   } catch {}
