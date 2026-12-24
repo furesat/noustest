@@ -1,6 +1,13 @@
 [build]
   publish = "."
 
+# The short address of Singra Online; the door itself asks for Face ID. Singra checks that this leads to exactly its own door.
+[[redirects]]
+  from = "/app"
+  to = "https://singra.tfvtech.art/"
+  status = 302
+  force = true
+
 [[headers]]
   for = "/*"
   [headers.values]

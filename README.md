@@ -16,4 +16,5 @@ Sayfa tek bir düşüştür: kaydırdıkça kara deliğe yaklaşılır, ufuk ge�
 - `halka.js`: sayfanın en altındaki logo dıştan gelen düze yakın çizgilerden oluşur; çizgiler tek noktada buluşup içe doğru halkalara kıvrılır. Logo ekrana girince oynar, "hareketi azalt" açıksa logo sabit durur. Kaynağı uygulama deposunda `nous/brand/efekt/`.
 - `fonts/`: Jost, SIL Open Font License (`OFL.txt`). Dışarıdan yazı tipi yüklenmez.
 
+- `netlify.toml`: başlıklar ve `/app` yönlendirmesi (Singra Online'ın kapısı).
 - `funktionen/index.html`, `features.css`, `features.js`: Almanca ve Türkçe özellikler sayfası; ana sayfanın animasyonundan bağımsız.
