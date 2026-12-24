@@ -14,3 +14,5 @@ Sayfa tek bir düşüştür: kaydırdıkça kara deliğe yaklaşılır, ufuk ge�
 - `still.jpg`, `still-tall.jpg`: WebGL yoksa veya "hareketi azalt" açıksa gösterilen sabit resim. Sahne değişirse yenilenmeli.
 - `logo.svg`: logo. Ortadaki ışık insan; her halka bir öncekinden doğar, büyür ve soğur, hepsi aynı noktaya değer. `icon.svg` (sekme) ve `icon.png` (iPhone ana ekranı) daha az halkalı sade hâlidir. Bütün hâlleri uygulama deposunda, `nous/brand/` içinde.
 - `fonts/`: Jost, SIL Open Font License (`OFL.txt`). Dışarıdan yazı tipi yüklenmez.
+
+- `funktionen/index.html`, `features.css`, `features.js`: Almanca ve Türkçe özellikler sayfası; ana sayfanın animasyonundan bağımsız.
