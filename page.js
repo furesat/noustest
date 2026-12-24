@@ -30,7 +30,8 @@
     c5: "Kosten", d5: "Läuft mit den Abos, die du schon hast, ohne zusätzliche API-Gebühren.",
     c6: "Anhalten", d6: "Schreib /dur.",
     c7: "Stand", d7: "In Entwicklung. Einen öffentlichen Download gibt es noch nicht.",
-    again: "Nach oben"
+    again: "Nach oben",
+    features: "Funktionen"
   };
   const head = {
     tr: [document.title, document.querySelector('meta[name="description"]').content],
