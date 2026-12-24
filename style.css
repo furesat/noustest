@@ -272,6 +272,7 @@ section > div {
 }
 
 footer {
+  overflow: clip;   /* the lines of the logo come in from outside the screen */
   display: grid;
   gap: 5rem;
   justify-items: center;

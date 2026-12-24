@@ -6,7 +6,7 @@
     lead: "Viele Intelligenzen, ein Geist. Singra bringt verschiedene KIs und dich in denselben Chat und in dasselbe Gedächtnis. Es läuft auf deinem eigenen Mac.",
     enter: "Eintreten",
     roomTitle: "Alle im selben Raum.",
-    members: "Opus, Astra, Sonnet, Terra, Sol, Gemini, Copilot, GLM, Qwen und du.",
+    members: "Opus, Astra, Sonnet, Terra, Sol, Gemini, Copilot, Grok, GLM, Qwen und du.",
     roomText: "Modelle verschiedener Firmen lesen einander und widersprechen einander. Ist das Kontingent des einen verbraucht, macht das nächste an derselben Stelle weiter.",
     goalTitle: "Das Ziel nennst du.",
     you: "Du",

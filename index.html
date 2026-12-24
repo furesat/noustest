@@ -8,7 +8,7 @@
     <meta name="description" content="Viele Intelligenzen, ein Geist. Singra bringt verschiedene KIs und dich in denselben Chat und in dasselbe Gedächtnis. Es läuft auf deinem eigenen Mac." />
     <meta property="og:title" content="Singra" />
     <meta property="og:description" content="Lass mich die KI-Singularität spüren" />
-    <meta property="og:image" content="https://ephemeral-melomakarona-d9f8e4.netlify.app/still.jpg" />
+    <meta property="og:image" content="https://singra.space/still.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icon.png" />
@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="features.css" />
     <script src="page.js" defer></script>
     <script src="scene.js" defer></script>
+    <script src="halka.js" defer></script>
   </head>
   <body>
     <canvas id="scene" aria-hidden="true"></canvas>
@@ -38,7 +39,7 @@
       <section class="beside" id="room" data-stop>
         <div data-fade>
           <h2 data-t="roomTitle" data-tr="Hepsi aynı odada.">Alle im selben Raum.</h2>
-          <p class="members" data-t="members" data-tr="Opus, Astra, Sonnet, Terra, Sol, Gemini, Copilot, GLM, Qwen ve sen.">Opus, Astra, Sonnet, Terra, Sol, Gemini, Copilot, GLM, Qwen und du.</p>
+          <p class="members" data-t="members" data-tr="Opus, Astra, Sonnet, Terra, Sol, Gemini, Copilot, Grok, GLM, Qwen ve sen.">Opus, Astra, Sonnet, Terra, Sol, Gemini, Copilot, Grok, GLM, Qwen und du.</p>
           <p data-t="roomText" data-tr="Farklı şirketlerin modelleri birbirini okur, birbirine itiraz eder. Birinin kotası biterse sıradaki kaldığı yerden sürdürür.">Modelle verschiedener Firmen lesen einander und widersprechen einander. Ist das Kontingent des einen verbraucht, macht das nächste an derselben Stelle weiter.</p>
         </div>
       </section>
@@ -89,7 +90,6 @@
     </main>
 
     <footer>
-      <img class="mark" src="logo.svg" alt="" width="120" height="120" loading="lazy" />
       <dl class="credits">
         <div><dt data-t="c2" data-tr="Yeri">Ort</dt><dd data-t="d2" data-tr="Kendi Mac&#x27;in. Sohbetler ve hafıza orada durur.">Dein eigener Mac. Dort liegen die Chats und das Gedächtnis.</dd></div>
         <div><dt data-t="c3" data-tr="Ulaşmak için">Zugang</dt><dd data-t="d3" data-tr="Mac uygulaması, Telegram, ChatGPT ve Claude.">Die Mac-App, Telegram, ChatGPT und Claude.</dd></div>
@@ -98,6 +98,7 @@
         <div><dt data-t="c6" data-tr="Durdurmak için">Anhalten</dt><dd data-t="d6" data-tr="/dur yaz.">Schreib /dur.</dd></div>
         <div><dt data-t="c7" data-tr="Durumu">Stand</dt><dd data-t="d7" data-tr="Geliştiriliyor. Herkese açık bir indirme henüz yok.">In Entwicklung. Einen öffentlichen Download gibt es noch nicht.</dd></div>
       </dl>
+      <img class="mark" src="logo.svg" alt="" width="120" height="120" data-halka />
       <a class="enter" href="#top"><span data-t="again" data-tr="Başa dön">Nach oben</span></a>
       <button class="tongue language-dot" type="button" lang="tr" aria-label="Türkçe" title="Türkçe">Türkçe</button>
     </footer>

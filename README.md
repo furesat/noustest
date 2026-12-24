@@ -12,7 +12,8 @@ Sayfa tek bir düşüştür: kaydırdıkça kara deliğe yaklaşılır, ufuk ge�
 - `scene.js`: sahne. `WAY` tablosu kameranın her duraktaki yerini, açısını ve ışığını tutar; her sütun sayfadaki bir `data-stop` bölümüdür.
 - `style.css`: tek yazı karakteri (Jost), siyah zemin, kart ve kutu yok.
 - `still.jpg`, `still-tall.jpg`: WebGL yoksa veya "hareketi azalt" açıksa gösterilen sabit resim. Sahne değişirse yenilenmeli.
-- `logo.svg`: logo. Ortadaki ışık insan; her halka bir öncekinden doğar, büyür ve soğur, hepsi aynı noktaya değer. `icon.svg` (sekme) ve `icon.png` (iPhone ana ekranı) daha az halkalı sade hâlidir. Bütün hâlleri uygulama deposunda, `nous/brand/` içinde.
+- `logo.svg`: logo. Ortadaki ışık insan; her halka bir öncekinden doğar, büyür ve soğur, hepsi aynı noktaya değer. `icon.svg` (sekme) ve `icon.png` (iPhone ana ekranı) aynı logonun siyah zeminli hâlidir. Bütün hâlleri uygulama deposunda, `nous/brand/` içinde.
+- `halka.js`: sayfanın en altındaki logo dıştan gelen düze yakın çizgilerden oluşur; çizgiler tek noktada buluşup içe doğru halkalara kıvrılır. Logo ekrana girince oynar, "hareketi azalt" açıksa logo sabit durur. Kaynağı uygulama deposunda `nous/brand/efekt/`.
 - `fonts/`: Jost, SIL Open Font License (`OFL.txt`). Dışarıdan yazı tipi yüklenmez.
 
 - `funktionen/index.html`, `features.css`, `features.js`: Almanca ve Türkçe özellikler sayfası; ana sayfanın animasyonundan bağımsız.
