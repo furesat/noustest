@@ -10,5 +10,5 @@ Sayfa tek bir düşüştür: kaydırdıkça kara deliğe yaklaşılır, ufuk ge�
 - `scene.js`: sahne. `WAY` tablosu kameranın her duraktaki yerini, açısını ve ışığını tutar; her sütun sayfadaki bir `data-stop` bölümüdür.
 - `style.css`: tek yazı karakteri (Jost), siyah zemin, kart ve kutu yok.
 - `still.jpg`, `still-tall.jpg`: WebGL yoksa veya "hareketi azalt" açıksa gösterilen sabit resim. Sahne değişirse yenilenmeli.
-- `logo.svg`: logo. Yuvarlak yarı insan, altıgen yarı makine; ikisi aynı boşluğa oturur. `icon.svg` sekme, `icon.png` iPhone ana ekran simgesidir.
+- `logo.svg`: logo. Ortadaki ışık insan; her halka bir öncekinden doğar, büyür ve soğur, hepsi aynı noktaya değer. `icon.svg` (sekme) ve `icon.png` (iPhone ana ekranı) daha az halkalı sade hâlidir.
 - `fonts/`: Jost, SIL Open Font License (`OFL.txt`). Dışarıdan yazı tipi yüklenmez.
