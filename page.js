@@ -2,8 +2,8 @@
 (() => {
   "use strict";
   const de = {
-    title: "Viele Intelligenzen, ein Geist.",
-    lead: "Singra bringt verschiedene KIs und dich in denselben Chat und in dasselbe Gedächtnis. Es läuft auf deinem eigenen Mac.",
+    title: "Lass mich die KI-Singularität spüren",
+    lead: "Viele Intelligenzen, ein Geist. Singra bringt verschiedene KIs und dich in denselben Chat und in dasselbe Gedächtnis. Es läuft auf deinem eigenen Mac.",
     enter: "Eintreten",
     roomTitle: "Alle im selben Raum.",
     members: "Opus, Astra, Sonnet, Terra, Sol, Gemini, Copilot, GLM, Qwen und du.",
