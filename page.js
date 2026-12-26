@@ -52,7 +52,10 @@
     button.lang = lang === "de" ? "tr" : "de";
     button.setAttribute("aria-label", button.textContent);
     button.title = button.textContent;
+    window.singraHelfer?.set({ lang });
   }
+  // The chat loads after this script; it then takes the language the page already has.
+  addEventListener("load", () => window.singraHelfer?.set({ lang: document.documentElement.lang }));
 
   let lang = "de";
   try {

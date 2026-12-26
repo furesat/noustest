@@ -402,3 +402,15 @@ footer {
     transition: none !important;
   }
 }
+
+/* The Singra chat (singra-helfer.js) takes the colours of the page. */
+singra-helfer {
+  --singra-paper: #0b0b0c;
+  --singra-ink: #f1efea;
+  --singra-soft: #b3b2ae;
+  --singra-wash: #1b1b1e;
+  --singra-line: #2f2f33;
+  --singra-accent: #f1efea;
+  --singra-accent-ink: #000;
+  --singra-font: "Jost", system-ui, sans-serif;
+}

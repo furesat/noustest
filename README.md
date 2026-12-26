@@ -14,6 +14,7 @@ Sayfa tek bir düşüştür: kaydırdıkça kara deliğe yaklaşılır, ufuk ge�
 - `still.jpg`, `still-tall.jpg`: WebGL yoksa veya "hareketi azalt" açıksa gösterilen sabit resim. Sahne değişirse yenilenmeli.
 - `logo.svg`: logo. Ortadaki ışık insan; her halka bir öncekinden doğar, büyür ve soğur, hepsi aynı noktaya değer. `icon.svg` (sekme) ve `icon.png` (iPhone ana ekranı) aynı logonun siyah zeminli hâlidir. Bütün hâlleri uygulama deposunda, `nous/brand/` içinde.
 - `halka.js`: sayfanın en altındaki logo dıştan gelen düze yakın çizgilerden oluşur; çizgiler tek noktada buluşup içe doğru halkalara kıvrılır. Logo ekrana girince oynar, "hareketi azalt" açıksa logo sabit durur. Kaynağı uygulama deposunda `nous/brand/efekt/`.
+- `singra-helfer.js`: sağ alttaki Singra sohbeti. Dosya uygulama deposundan (`nous/src/site_widget/`) değiştirilmeden gelir; cevabı Furkan'ın Mac'indeki yerel model verir, konuşmalar Singra › İşler › Site sohbetleri sayfasındadır. Mac kapalıysa pencere bunu söyler ve e-posta adresini gösterir.
 - `fonts/`: Jost, SIL Open Font License (`OFL.txt`). Dışarıdan yazı tipi yüklenmez.
 
 - `netlify.toml`: başlıklar ve `/app` yönlendirmesi (Singra Online'ın kapısı).
